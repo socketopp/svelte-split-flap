@@ -3,7 +3,6 @@
  * Inspired by advanced audio control patterns with proper fade capabilities
  */
 
-import { logger } from '$lib/logger.js';
 
 /** @typedef {'none' | 'in' | 'out' | 'both'} FadeType */
 /** @typedef {{type: FadeType, duration: number}} Fade */
@@ -75,8 +74,6 @@ export class SplitFlapSound {
             // Use simple Audio element for default sound
             this.#useSimpleAudio = true;
             this.#simpleAudio = new Audio('/split-flap-audio.mp3');
-
-            logger.debug('Using simple Audio element for default sound');
         }
     }
 
@@ -222,10 +219,8 @@ export class SplitFlapSound {
                         .connect(this.#audioContext.destination);
                 }
 
-                logger.debug('Playing fresh audio with panning:', pan);
             } else {
                 freshAudio.volume = volume;
-                logger.debug('Playing fresh audio with volume:', volume);
             }
 
             freshAudio.playbackRate = speed;
@@ -385,7 +380,6 @@ export function getSplitFlapSound(soundUrl) {
 export function playSplitFlapSound(options = {}) {
     const { soundUrl, ...playOptions } = options;
     const sound = getSplitFlapSound(soundUrl);
-    logger.debug('sound-play', sound);
     sound.play({
         volume: 0.6,
         ...playOptions

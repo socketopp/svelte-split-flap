@@ -122,9 +122,6 @@
 		for (const placement of textPlacements) {
 			const { text, row, col, static: isStatic = false } = placement;
 			const processedText = text.toUpperCase();
-			logger.debug(
-				`Placing text "${processedText}" at row ${row}, col ${col} (static: ${isStatic})`
-			);
 
 			// Place characters on grid
 			for (let i = 0; i < processedText.length; i++) {
@@ -140,14 +137,6 @@
 					if (isStatic) {
 						newStaticCells.add(cellKey);
 					}
-
-					logger.debug(
-						`Placed character "${char}" at [${targetRow}, ${targetCol}] (static: ${isStatic})`
-					);
-				} else {
-					logger.warn(
-						`Character "${char}" at [${targetRow}, ${targetCol}] is out of bounds (grid is ${rows}x${cols})`
-					);
 				}
 			}
 		}
@@ -190,7 +179,6 @@
 
 				// Skip animation for static cells
 				if (staticCells.has(key)) {
-					logger.debug(`Skipping animation for static cell: ${key}`);
 					continue;
 				}
 
@@ -215,14 +203,6 @@
 		// Schedule animations with delays
 		animationSchedule.forEach((item) => {
 			setTimeout(() => {
-				logger.debug(
-					'Triggering animation for cell:',
-					item.key,
-					'to char:',
-					item.char,
-					'at delay:',
-					item.delay
-				);
 				// Update the target for this specific cell by creating a completely new Map
 				const updatedTargets = new Map(cellTargets);
 				updatedTargets.set(item.key, item.targetIndex);

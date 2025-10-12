@@ -5,7 +5,6 @@
 
 import { setContext, getContext } from 'svelte';
 import { writable, derived } from 'svelte/store';
-import { logger } from '$lib/logger.js';
 
 /**
  * @typedef {Object} FlapState
@@ -54,11 +53,9 @@ export function createAnimationContext() {
 
             // Don't overwrite if already animating
             if (existing && existing.isAnimating) {
-                logger.debug(`Flap ${flapId} is already animating, skipping`);
                 return currentStates;
             }
 
-            logger.debug('🎬 start flapping', flapId);
             const newStates = new Map(currentStates);
             newStates.set(flapId, {
                 isAnimating: true,
@@ -78,7 +75,6 @@ export function createAnimationContext() {
         states.update(currentStates => {
             const current = currentStates.get(flapId);
             if (current && !current.isComplete) {
-                logger.debug('✅ complete flapping', flapId);
                 const newStates = new Map(currentStates);
                 newStates.set(flapId, {
                     ...current,
@@ -96,7 +92,6 @@ export function createAnimationContext() {
      * Clear all flap states (when starting new animation sequence)
      */
     function clearAllFlaps() {
-        logger.debug('🗑️ clearing all flaps');
         states.set(new Map());
     }
 
