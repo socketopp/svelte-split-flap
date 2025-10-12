@@ -4,8 +4,6 @@
 	import { SplitFlapSound } from './modernAudio.js';
 	import { createAnimationContext, createAnimationProgress } from './animationContext.svelte.js';
 	import { getAnimationPattern } from './animationPatterns.js';
-	import { logger } from '$lib/logger.js';
-
 	/**
 	 * Component props - destructured from $props()
 	 */
@@ -68,10 +66,7 @@
 	// React to animation state changes for audio control
 	$effect(() => {
 		const animating = $isAnimating;
-		logger.debug('🎵 Grid animation state changed:', { animating, isAudioPlaying });
-
 		if (animating && !isAudioPlaying) {
-			logger.info(`🚀 Starting grid audio (pan: ${instancePan.toFixed(2)})`);
 			isAudioPlaying = true;
 			audio.play({
 				pan: instancePan,
@@ -82,10 +77,7 @@
 
 	$effect(() => {
 		const complete = $allComplete;
-		logger.debug('🏁 Grid completion state changed:', { complete, isAudioPlaying });
-
 		if (complete && isAudioPlaying) {
-			logger.info('🔇 Stopping grid audio - all flaps completed');
 			audio.fadeOut(0.3);
 			isAudioPlaying = false;
 		}

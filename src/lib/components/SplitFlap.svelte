@@ -3,8 +3,6 @@
 	import { cn } from './cn.js';
 	import { SplitFlapSound } from './modernAudio.js';
 	import { createAnimationContext, createAnimationProgress } from './animationContext.svelte.js';
-	import { logger } from '$lib/logger.js';
-
 	/**
 	 * Component props - destructured from $props()
 	 */
@@ -62,10 +60,7 @@
 	const { isAnimating, allComplete } = createAnimationProgress(animationContext); // React to animation state changes for audio control
 	$effect(() => {
 		const animating = $isAnimating;
-		logger.debug('🎵 Animation state changed:', { animating, isAudioPlaying });
-
 		if (animating && !isAudioPlaying) {
-			logger.info(`🚀 Starting audio - first flap started (pan: ${instancePan.toFixed(2)})`);
 			isAudioPlaying = true;
 			audio.play({
 				pan: instancePan,
@@ -76,10 +71,7 @@
 
 	$effect(() => {
 		const complete = $allComplete;
-		logger.debug('🏁 Completion state changed:', { complete, isAudioPlaying });
-
 		if (complete && isAudioPlaying) {
-			logger.info('🔇 Stopping audio - all flaps completed');
 			audio.fadeOut(0.3);
 			isAudioPlaying = false;
 		}
@@ -92,7 +84,6 @@
 	$effect(() => {
 		/** @type {string} Working copy of the input text for processing */
 		let processed = text;
-		logger.debug('text', text);
 		/** @type {number} Final length to use - either specified or text length */
 		const actualLength = length || processed.length;
 
@@ -118,7 +109,6 @@
 
 			// Reset audio state
 			if (isAudioPlaying) {
-				logger.info('🔇 isAudioPlaying Fading audio - text changed');
 				audio.fadeOut(0.1);
 				isAudioPlaying = false;
 			}

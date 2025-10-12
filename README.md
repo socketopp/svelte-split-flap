@@ -1,58 +1,170 @@
-# Svelte library
+# Svelte Split-Flap
 
-Everything you need to build a Svelte library, powered by [`sv`](https://npmjs.com/package/sv).
+A modern Svelte component library for creating realistic split-flap displays with smooth animations and sound effects. Perfect for creating retro mechanical displays with authentic flip animations.
 
-Read more about creating a library [in the docs](https://svelte.dev/docs/kit/packaging).
+## Features
 
-## Creating a project
+- ✅ **Smooth Animations**: Realistic split-flap flip effects
+- ✅ **Customizable Styling**: Support for colors, fonts, and sizes
+- ✅ **Sound Effects**: Realistic split-flap audio with Web Audio API
+- ✅ **Svelte 5 Ready**: Built with modern Svelte 5 runes
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Installation
 
-```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
+```bash
+npm install svelte-split-flap
 ```
 
-## Developing
+## Quick Start
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+### Basic Split-Flap Display
 
-```sh
-npm run dev
+```svelte
+<script>
+  import { SplitFlap } from 'svelte-split-flap';
+  
+  let currentText = 'HELLO WORLD';
+</script>
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+<SplitFlap 
+  text={currentText}
+  color="#FFD700"
+  fontFamily="mono"
+  fontWeight="bold"
+/>
 ```
 
-Everything inside `src/lib` is part of your library, everything inside `src/routes` can be used as a showcase or preview app.
+### Dynamic Text Updates
 
-## Building
+```svelte
+<script>
+  import { SplitFlap } from 'svelte-split-flap';
+  
+  let messages = ['WELCOME', 'HELLO', 'GOODBYE'];
+  let currentIndex = 0;
+  
+  function changeText() {
+    currentIndex = (currentIndex + 1) % messages.length;
+  }
+</script>
 
-To build your library:
+<SplitFlap 
+  text={messages[currentIndex]}
+  size="large"
+  color="yellow-400"
+/>
 
-```sh
-npm pack
+<button on:click={changeText}>
+  Change Text
+</button>
 ```
 
-To create a production version of your showcase app:
+## Component API
 
-```sh
+### SplitFlap
+
+**Props:**
+- `text` (string) - Text to display
+- `color` (string) - Text color (CSS color or Tailwind class)
+- `fontFamily` ('mono'|'din'|'ibm'|'roboto') - Font family
+- `fontWeight` ('extralight'|'light'|'medium'|'semibold'|'bold') - Font weight
+- `size` ('small'|'medium'|'large'|'xlarge') - Display size
+- `length` (number, optional) - Fixed display length with padding
+- `padChar` (string) - Character used for padding (default: ' ')
+- `padMode` ('auto'|'start'|'end') - Padding alignment
+- `timing` (number) - Animation timing in ms (default: 60)
+- `duration` (number) - Flip duration in ms (default: 300)
+- `easing` (string) - CSS easing function (default: 'ease-in-out')
+- `chars` (string[]) - Available character set
+- `soundUrl` (string) - Custom sound file URL
+
+## Styling
+
+### Colors
+Supports both CSS colors and Tailwind classes:
+
+```svelte
+<!-- CSS Colors -->
+<SplitFlap color="#FFD700" />
+<SplitFlap color="rgb(255, 215, 0)" />
+<SplitFlap color="hsl(51, 100%, 50%)" />
+
+<!-- Tailwind Classes -->
+<SplitFlap color="yellow-400" />
+<SplitFlap color="red-500" />
+<SplitFlap color="blue-600" />
+```
+
+### Fonts
+Built-in font families:
+- `mono` - Monospace (default)
+- `din` - DIN font family  
+- `ibm` - IBM Plex Mono
+- `roboto` - Roboto Mono
+
+### Sizes
+Available sizes:
+- `small` - Compact display
+- `medium` - Standard size (default)
+- `large` - Large display
+- `xlarge` - Extra large display
+
+## Examples
+
+### Airport-Style Display
+```svelte
+<SplitFlap 
+  text="FLIGHT AB1234" 
+  color="#FFD700"
+  fontFamily="mono"
+  fontWeight="semibold"
+  size="large"
+/>
+```
+
+### Retro Counter
+```svelte
+<SplitFlap 
+  text="000042" 
+  color="green-400"
+  fontFamily="mono"
+  fontWeight="bold"
+  length={6}
+  padMode="start"
+  padChar="0"
+/>
+```
+
+### Train Station Display
+```svelte
+<SplitFlap 
+  text="PLATFORM 9¾" 
+  color="white"
+  fontFamily="din"
+  fontWeight="medium"
+  timing={80}
+  duration={250}
+/>
+```
+
+## Development
+
+To build the library:
+
+```bash
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+To run the development server:
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
-
-## Publishing
-
-Go into the `package.json` and give your package the desired name through the `"name"` option. Also consider adding a `"license"` field and point it to a `LICENSE` file which you can create from a template (one popular option is the [MIT license](https://opensource.org/license/mit/)).
-
-To publish your library to [npm](https://www.npmjs.com):
-
-```sh
-npm publish
+```bash
+npm run dev
 ```
+
+## License
+
+MIT
+
+## Contributing
+
+Contributions welcome! Please read our contributing guidelines and submit PRs to the main branch.

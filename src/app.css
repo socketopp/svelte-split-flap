@@ -2,12 +2,6 @@
 @import './base.css';
 
 @import 'tailwindcss';
-/* @plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography'; */
-
-
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
 
 @theme {
     --font-brains: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -138,36 +132,3 @@
         transform-style: preserve-3d;
     }
 }
-
-
-
-
-/* @keyframes flap-top {
-    from {
-        transform: rotateX(0deg);
-    }
-
-    to {
-        transform: rotateX(-180deg);
-    }
-}
-
-@keyframes flap-bottom {
-    from {
-        transform: rotateX(180deg);
-    }
-
-    to {
-        transform: rotateX(0deg);
-    }
-}
-
-.animate-flap-top {
-    animation: flap-top 1.5s ease-in-out infinite alternate;
-    transform-origin: bottom;
-}
-
-.animate-flap-bottom {
-    animation: flap-bottom 1.5s ease-in-out infinite alternate;
-    transform-origin: top;
-} */

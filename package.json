@@ -1,6 +1,17 @@
 {
 	"name": "svelte-split-flap",
-	"version": "0.0.1",
+	"version": "1.0.0",
+	"description": "A Svelte component library for creating realistic split-flap displays with animations and sound effects",
+	"author": "Sokrates.L",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/socketopp/svelte-split-flap.git"
+	},
+	"homepage": "https://github.com/socketopp/svelte-split-flap#readme",
+	"bugs": {
+		"url": "https://github.com/socketopp/svelte-split-flap/issues"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && npm run prepack",
@@ -35,12 +46,9 @@
 	"devDependencies": {
 		"@eslint/compat": "^1.2.5",
 		"@eslint/js": "^9.22.0",
-		"@sveltejs/adapter-auto": "^6.0.0",
 		"@sveltejs/kit": "^2.22.0",
 		"@sveltejs/package": "^2.0.0",
 		"@sveltejs/vite-plugin-svelte": "^6.0.0",
-		"@tailwindcss/forms": "^0.5.9",
-		"@tailwindcss/typography": "^0.5.15",
 		"@tailwindcss/vite": "^4.0.0",
 		"@types/node": "^22",
 		"clsx": "^2.1.1",
@@ -60,6 +68,14 @@
 		"vite": "^7.0.4"
 	},
 	"keywords": [
-		"svelte"
+		"svelte",
+		"split-flap",
+		"flip-display",
+		"airport-board",
+		"animation",
+		"component",
+		"display",
+		"mechanical",
+		"transit"
 	]
 }

@@ -58,11 +58,7 @@
 	/** @type {string} Computed inline style */
 	let digitStyle = $derived(
 		`${digitWidth ? `width: ${digitWidth}px; ` : ''}color: ${color}; background-color: rgba(24, 34, 22, 1); transform-style: preserve-3d; font-family: ${fontFamilyStyle()};`
-		// `${digitWidth ? `width: ${digitWidth}px; ` : ''}color: ${color}; background-color: rgba(24, 34, 22, 1); transform-style: preserve-3d;`
 	);
-
-	// console.log('fontFamilyStyle', fontFamilyStyle());
-	// console.log('fontWeightClass', fontWeightClass());
 </script>
 
 <!-- Dynamic font family and weight classes -->
