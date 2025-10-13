@@ -25,7 +25,7 @@
 		duration = 300,
 		/** @type {string} CSS easing function for animations */
 		easing = 'ease-in-out',
-		/** @type {'small'|'medium'|'large'|'xlarge'} Size variant that controls font size */
+		/** @type {'xsmall'|'small'|'medium'|'large'|'xlarge'|'2xlarge'|'3xlarge'|number} Size variant or custom font size in pixels */
 		size = 'medium',
 		/** @type {string} URL of the sound file to play */
 		soundUrl = 'default',
@@ -137,6 +137,27 @@
 		const extended = [...chars, char];
 		return { index: extended.length - 1, stack: extended };
 	}
+
+	/** @type {() => string} Computed font size */
+	let fontSize = $derived(() => {
+		// If size is a number, use it directly as pixels
+		if (typeof size === 'number') {
+			return `${size}px`;
+		}
+
+		// Now TypeScript knows size can only be valid keys
+		const sizeMap = {
+			xsmall: '16px',
+			small: '24px',
+			medium: '48px',
+			large: '72px',
+			xlarge: '96px',
+			'2xlarge': '120px',
+			'3xlarge': '144px'
+		};
+
+		return sizeMap[/** @type {keyof typeof sizeMap} */ (size)] || sizeMap.medium;
+	});
 </script>
 
 <div
@@ -144,7 +165,7 @@
 		'perspective-1000 flex w-fit flex-row items-center justify-center',
 		displayValue.length === 1 ? 'gap-0' : 'gap-0.5'
 	)}
-	style={`font-size: ${size === 'small' ? '24px' : size === 'medium' ? '48px' : size === 'large' ? '72px' : size === 'xlarge' ? '96px' : '48px'}`}
+	style={`font-size: ${fontSize()};`}
 	aria-hidden="true"
 	aria-label={text}
 >
