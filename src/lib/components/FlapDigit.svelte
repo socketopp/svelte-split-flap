@@ -64,7 +64,7 @@
 <!-- Dynamic font family and weight classes -->
 <div
 	class={cn(
-		'font-din-2014 relative my-[1px] box-content h-[1em] overflow-hidden rounded-sm text-center leading-none font-extralight',
+		'relative my-[1px] box-content h-[1em] overflow-hidden rounded-sm text-center leading-none ',
 		fontWeightClass(), // Only use Tailwind for weights
 		{
 			'w-[1.7ch]': mode === 'alpha',
