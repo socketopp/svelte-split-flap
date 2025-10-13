@@ -28,7 +28,7 @@
 		fontWeight = 'medium'
 	} = $props();
 
-	/** @type {string} Computed font weight class */
+	/** @type {() => string} Computed font weight class */
 	let fontWeightClass = $derived(() => {
 		const weightMap = {
 			extralight: 'font-extralight',
@@ -37,10 +37,10 @@
 			semibold: 'font-semibold',
 			bold: 'font-bold'
 		};
-		return weightMap[fontWeight] || 'font-medium';
+		return weightMap[/** @type {keyof typeof weightMap} */ (fontWeight)] || 'font-medium';
 	});
 
-	/** @type {string} Computed font family inline style */
+	/** @type {() => string} Computed font family inline style */
 	let fontFamilyStyle = $derived(() => {
 		const familyMap = {
 			jetbrains: '"JetBrains Mono", sans-serif',
@@ -52,7 +52,7 @@
 			roboto:
 				'"Roboto Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace'
 		};
-		return familyMap[fontFamily] || familyMap.mono;
+		return familyMap[/** @type {keyof typeof familyMap} */ (fontFamily)] || familyMap.mono;
 	});
 
 	/** @type {string} Computed inline style */
