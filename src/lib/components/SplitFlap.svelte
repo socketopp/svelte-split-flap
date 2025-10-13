@@ -25,9 +25,9 @@
 		duration = 300,
 		/** @type {string} CSS easing function for animations */
 		easing = 'ease-in-out',
-		/** @type {'xsmall'|'small'|'medium'|'large'|'xlarge'|'2xlarge'|'3xlarge'|number} Size variant or custom font size in pixels */
-		size = 'medium',
-		/** @type {string} URL of the sound file to play */
+		/** @type {number|string} Size variant or custom font size in pixels */
+		size = /** @type {number|string} */ ('medium'),
+		/** @type {number} URL of the sound file to play */
 		soundUrl = 'default',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
