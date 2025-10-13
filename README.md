@@ -101,6 +101,8 @@ Built-in font families:
 - `din` - DIN font family  
 - `ibm` - IBM Plex Mono
 - `roboto` - Roboto Mono
+- `jetbrains` - JetBrains Mono
+- `mont` - Montserrat
 
 ### Sizes
 Available sizes:
@@ -108,6 +110,7 @@ Available sizes:
 - `medium` - Standard size (default)
 - `large` - Large display
 - `xlarge` - Extra large display
+- `custom` - number 
 
 ## Examples
 

@@ -25,7 +25,7 @@
 		flapId = '',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'|'cprime'} Font family */
+		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'} Font family */
 		fontFamily = 'mono',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
 		fontWeight = 'medium'

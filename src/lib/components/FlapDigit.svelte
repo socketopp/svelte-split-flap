@@ -22,7 +22,7 @@
 		easing = 'ease-in-out',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'|'cprime'} Font family */
+		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'} Font family */
 		fontFamily = 'mono',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
 		fontWeight = 'medium'
@@ -46,7 +46,6 @@
 			jetbrains: '"JetBrains Mono", sans-serif',
 			mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 			mont: '"Montserrat", sans-serif',
-			cprime: '"Courier Prime", sans-serif',
 			din: '"din2014", sans-serif',
 			ibm: '"IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
 			roboto:
