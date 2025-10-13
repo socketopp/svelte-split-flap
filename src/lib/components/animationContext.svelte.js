@@ -35,121 +35,122 @@ const CONTEXT_KEY = 'splitflap-animation';
  * @returns {AnimationContext} The animation context
  */
 export function createAnimationContext() {
-    /** @type {string} Unique instance ID */
-    const instanceId = `splitflap-${Math.random().toString(36).substr(2, 9)}`;
+	/** @type {string} Unique instance ID */
+	const instanceId = `splitflap-${Math.random().toString(36).substr(2, 9)}`;
 
-    /** @type {import('svelte/store').Writable<Map<string, FlapState>>} */
-    const states = writable(new Map());
+	/** @type {import('svelte/store').Writable<Map<string, FlapState>>} */
+	const states = writable(new Map());
 
-    /**
-     * Register a new flap animation
-     * @param {string} flapId - Unique identifier for this flap
-     * @param {number} position - Current position index (0-based)
-     * @param {number} target - Target position index (0-based)
-     */
-    function startFlap(flapId, position, target) {
-        states.update(currentStates => {
-            const existing = currentStates.get(flapId);
+	/**
+	 * Register a new flap animation
+	 * @param {string} flapId - Unique identifier for this flap
+	 * @param {number} position - Current position index (0-based)
+	 * @param {number} target - Target position index (0-based)
+	 */
+	function startFlap(flapId, position, target) {
+		states.update((currentStates) => {
+			const existing = currentStates.get(flapId);
 
-            // Don't overwrite if already animating
-            if (existing && existing.isAnimating) {
-                return currentStates;
-            }
+			// Don't overwrite if already animating
+			if (existing && existing.isAnimating) {
+				return currentStates;
+			}
 
-            const newStates = new Map(currentStates);
-            newStates.set(flapId, {
-                isAnimating: true,
-                isComplete: false,
-                position,
-                target
-            });
-            return newStates;
-        });
-    }
+			const newStates = new Map(currentStates);
+			newStates.set(flapId, {
+				isAnimating: true,
+				isComplete: false,
+				position,
+				target
+			});
+			return newStates;
+		});
+	}
 
-    /**
-     * Mark a flap animation as complete
-     * @param {string} flapId - Unique identifier for this flap
-     */
-    function completeFlap(flapId) {
-        states.update(currentStates => {
-            const current = currentStates.get(flapId);
-            if (current && !current.isComplete) {
-                const newStates = new Map(currentStates);
-                newStates.set(flapId, {
-                    ...current,
-                    isAnimating: false,
-                    isComplete: true,
-                    position: current.target
-                });
-                return newStates;
-            }
-            return currentStates;
-        });
-    }
+	/**
+	 * Mark a flap animation as complete
+	 * @param {string} flapId - Unique identifier for this flap
+	 */
+	function completeFlap(flapId) {
+		states.update((currentStates) => {
+			const current = currentStates.get(flapId);
+			if (current && !current.isComplete) {
+				const newStates = new Map(currentStates);
+				newStates.set(flapId, {
+					...current,
+					isAnimating: false,
+					isComplete: true,
+					position: current.target
+				});
+				return newStates;
+			}
+			return currentStates;
+		});
+	}
 
-    /**
-     * Clear all flap states (when starting new animation sequence)
-     */
-    function clearAllFlaps() {
-        states.set(new Map());
-    }
+	/**
+	 * Clear all flap states (when starting new animation sequence)
+	 */
+	function clearAllFlaps() {
+		states.set(new Map());
+	}
 
-    /**
-     * Check if a flap is currently animating
-     * @param {string} flapId - Unique identifier for this flap
-     * @returns {boolean} True if the flap is currently animating
-     */
-    function isFlapAnimating(flapId) {
-        let result = false;
-        states.subscribe(currentStates => {
-            const state = currentStates.get(flapId);
-            result = state ? state.isAnimating : false;
-        })();
-        return result;
-    }
+	/**
+	 * Check if a flap is currently animating
+	 * @param {string} flapId - Unique identifier for this flap
+	 * @returns {boolean} True if the flap is currently animating
+	 */
+	function isFlapAnimating(flapId) {
+		let result = false;
+		states.subscribe((currentStates) => {
+			const state = currentStates.get(flapId);
+			result = state ? state.isAnimating : false;
+		})();
+		return result;
+	}
 
-    // Derived stores for reactive animation state
-    /** @type {import('svelte/store').Readable<{total: number, completed: number, animating: number}>} */
-    const stats = derived(states, $states => {
-        let completed = 0;
-        let animating = 0;
+	// Derived stores for reactive animation state
+	/** @type {import('svelte/store').Readable<{total: number, completed: number, animating: number}>} */
+	const stats = derived(states, ($states) => {
+		let completed = 0;
+		let animating = 0;
 
-        for (const state of $states.values()) {
-            if (state.isComplete) completed++;
-            if (state.isAnimating) animating++;
-        }
+		for (const state of $states.values()) {
+			if (state.isComplete) completed++;
+			if (state.isAnimating) animating++;
+		}
 
-        return {
-            total: $states.size,
-            completed,
-            animating
-        };
-    });
+		return {
+			total: $states.size,
+			completed,
+			animating
+		};
+	});
 
-    /** @type {import('svelte/store').Readable<boolean>} */
-    const isAnimating = derived(stats, $stats => $stats.animating > 0);
+	/** @type {import('svelte/store').Readable<boolean>} */
+	const isAnimating = derived(stats, ($stats) => $stats.animating > 0);
 
-    /** @type {import('svelte/store').Readable<boolean>} */
-    const allComplete = derived(stats, $stats =>
-        $stats.total > 0 && $stats.animating === 0 && $stats.completed === $stats.total
-    );
+	/** @type {import('svelte/store').Readable<boolean>} */
+	const allComplete = derived(
+		stats,
+		($stats) => $stats.total > 0 && $stats.animating === 0 && $stats.completed === $stats.total
+	);
 
-    /** @type {AnimationContext} */
-    const context = {
-        states,
-        startFlap,
-        completeFlap,
-        clearAllFlaps,
-        isFlapAnimating,
-        stats,
-        isAnimating,
-        allComplete,
-        instanceId
-    };
+	/** @type {AnimationContext} */
+	const context = {
+		states,
+		startFlap,
+		completeFlap,
+		clearAllFlaps,
+		isFlapAnimating,
+		stats,
+		isAnimating,
+		allComplete,
+		instanceId
+	};
 
-    setContext(CONTEXT_KEY, context);
-    return context;
+	setContext(CONTEXT_KEY, context);
+	return context;
 }
 
 /**
@@ -159,11 +160,13 @@ export function createAnimationContext() {
  * @throws {Error} If no context is found
  */
 export function getAnimationContext() {
-    const context = getContext(CONTEXT_KEY);
-    if (!context) {
-        throw new Error('Animation context not found. Make sure to call createAnimationContext() in parent SplitFlap component.');
-    }
-    return context;
+	const context = getContext(CONTEXT_KEY);
+	if (!context) {
+		throw new Error(
+			'Animation context not found. Make sure to call createAnimationContext() in parent SplitFlap component.'
+		);
+	}
+	return context;
 }
 
 /**
@@ -173,9 +176,9 @@ export function getAnimationContext() {
  * @returns {{stats: import('svelte/store').Readable<{total: number, completed: number, animating: number}>, isAnimating: import('svelte/store').Readable<boolean>, allComplete: import('svelte/store').Readable<boolean>}}
  */
 export function createAnimationProgress(context) {
-    return {
-        stats: context.stats,
-        isAnimating: context.isAnimating,
-        allComplete: context.allComplete
-    };
+	return {
+		stats: context.stats,
+		isAnimating: context.isAnimating,
+		allComplete: context.allComplete
+	};
 }

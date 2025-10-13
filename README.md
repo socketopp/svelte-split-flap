@@ -21,42 +21,31 @@ npm install svelte-split-flap
 
 ```svelte
 <script>
-  import { SplitFlap } from 'svelte-split-flap';
-  
-  let currentText = 'HELLO WORLD';
+	import { SplitFlap } from 'svelte-split-flap';
+
+	let currentText = 'HELLO WORLD';
 </script>
 
-<SplitFlap 
-  text={currentText}
-  color="#FFD700"
-  fontFamily="mono"
-  fontWeight="bold"
-/>
+<SplitFlap text={currentText} color="#FFD700" fontFamily="mono" fontWeight="bold" />
 ```
 
 ### Dynamic Text Updates
 
 ```svelte
 <script>
-  import { SplitFlap } from 'svelte-split-flap';
-  
-  let messages = ['WELCOME', 'HELLO', 'GOODBYE'];
-  let currentIndex = 0;
-  
-  function changeText() {
-    currentIndex = (currentIndex + 1) % messages.length;
-  }
+	import { SplitFlap } from 'svelte-split-flap';
+
+	let messages = ['WELCOME', 'HELLO', 'GOODBYE'];
+	let currentIndex = 0;
+
+	function changeText() {
+		currentIndex = (currentIndex + 1) % messages.length;
+	}
 </script>
 
-<SplitFlap 
-  text={messages[currentIndex]}
-  size="large"
-  color="yellow-400"
-/>
+<SplitFlap text={messages[currentIndex]} size="large" color="yellow-400" />
 
-<button on:click={changeText}>
-  Change Text
-</button>
+<button on:click={changeText}> Change Text </button>
 ```
 
 ## Component API
@@ -64,6 +53,7 @@ npm install svelte-split-flap
 ### SplitFlap
 
 **Props:**
+
 - `text` (string) - Text to display
 - `color` (string) - Text color (CSS color or Tailwind class)
 - `fontFamily` ('mono'|'din'|'ibm'|'roboto') - Font family
@@ -81,6 +71,7 @@ npm install svelte-split-flap
 ## Styling
 
 ### Colors
+
 Supports both CSS colors and Tailwind classes:
 
 ```svelte
@@ -96,57 +87,64 @@ Supports both CSS colors and Tailwind classes:
 ```
 
 ### Fonts
+
 Built-in font families:
+
 - `mono` - Monospace (default)
-- `din` - DIN font family  
+- `din` - DIN font family
 - `ibm` - IBM Plex Mono
 - `roboto` - Roboto Mono
 - `jetbrains` - JetBrains Mono
 - `mont` - Montserrat
 
 ### Sizes
+
 Available sizes:
+
 - `small` - Compact display
 - `medium` - Standard size (default)
 - `large` - Large display
 - `xlarge` - Extra large display
-- `custom` - number 
+- `custom` - number
 
 ## Examples
 
 ### Airport-Style Display
+
 ```svelte
-<SplitFlap 
-  text="FLIGHT AB1234" 
-  color="#FFD700"
-  fontFamily="mono"
-  fontWeight="semibold"
-  size="large"
+<SplitFlap
+	text="FLIGHT AB1234"
+	color="#FFD700"
+	fontFamily="mono"
+	fontWeight="semibold"
+	size="large"
 />
 ```
 
 ### Retro Counter
+
 ```svelte
-<SplitFlap 
-  text="000042" 
-  color="green-400"
-  fontFamily="mono"
-  fontWeight="bold"
-  length={6}
-  padMode="start"
-  padChar="0"
+<SplitFlap
+	text="000042"
+	color="green-400"
+	fontFamily="mono"
+	fontWeight="bold"
+	length={6}
+	padMode="start"
+	padChar="0"
 />
 ```
 
 ### Train Station Display
+
 ```svelte
-<SplitFlap 
-  text="PLATFORM 9¾" 
-  color="white"
-  fontFamily="din"
-  fontWeight="medium"
-  timing={80}
-  duration={250}
+<SplitFlap
+	text="PLATFORM 9¾"
+	color="white"
+	fontFamily="din"
+	fontWeight="medium"
+	timing={80}
+	duration={250}
 />
 ```
 

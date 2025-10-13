@@ -26,5 +26,4 @@ export default [
 	}
 ];
 
-
 // let's start from scratch, this code works but it's using svelte 4 and typescript, can we transform it to svelte 5 only using javascript? Please beware of infinite loops.
