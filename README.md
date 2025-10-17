@@ -8,6 +8,7 @@ A modern Svelte component library for creating realistic split-flap displays wit
 - ✅ **Customizable Styling**: Support for colors, fonts, and sizes
 - ✅ **Sound Effects**: Realistic split-flap audio with Web Audio API
 - ✅ **Svelte 5 Ready**: Built with modern Svelte 5 runes
+- ✅ **Self-contained**: No external dependencies required
 
 ## Installation
 
@@ -17,16 +18,17 @@ npm install svelte-split-flap
 
 ## Quick Start
 
-### Basic Split-Flap Display
+### Basic Usage
 
 ```svelte
 <script>
 	import { SplitFlap } from 'svelte-split-flap';
+	import 'svelte-split-flap/styles.css';
 
 	let currentText = 'HELLO WORLD';
 </script>
 
-<SplitFlap text={currentText} color="#FFD700" fontFamily="mono" fontWeight="bold" />
+<SplitFlap text={currentText} />
 ```
 
 ### Dynamic Text Updates
@@ -34,6 +36,7 @@ npm install svelte-split-flap
 ```svelte
 <script>
 	import { SplitFlap } from 'svelte-split-flap';
+	import 'svelte-split-flap/styles.css';
 
 	let messages = ['WELCOME', 'HELLO', 'GOODBYE'];
 	let currentIndex = 0;
@@ -43,69 +46,44 @@ npm install svelte-split-flap
 	}
 </script>
 
-<SplitFlap text={messages[currentIndex]} size="large" color="yellow-400" />
+<SplitFlap text={messages[currentIndex]} size="large" fontFamily="din" />
 
-<button on:click={changeText}> Change Text </button>
+<button onclick={changeText}>Change Text</button>
 ```
 
 ## Component API
 
-### SplitFlap
+### SplitFlap Props
 
-**Props:**
+### SplitFlap Props
 
-- `text` (string) - Text to display
-- `color` (string) - Text color (CSS color or Tailwind class)
-- `fontFamily` ('mono'|'din'|'ibm'|'roboto') - Font family
-- `fontWeight` ('extralight'|'light'|'medium'|'semibold'|'bold') - Font weight
-- `size` ('small'|'medium'|'large'|'xlarge') - Display size
-- `length` (number, optional) - Fixed display length with padding
-- `padChar` (string) - Character used for padding (default: ' ')
-- `padMode` ('auto'|'start'|'end') - Padding alignment
-- `timing` (number) - Animation timing in ms (default: 60)
-- `duration` (number) - Flip duration in ms (default: 300)
-- `easing` (string) - CSS easing function (default: 'ease-in-out')
-- `chars` (string[]) - Available character set
-- `soundUrl` (string) - Custom sound file URL
+| Prop           | Type                                                            | Default                                             | Description                        |
+| -------------- | --------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| `text`         | `string`                                                        | `''`                                                | Text to display                    |
+| `chars`        | `string[]`                                                      | `'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '.split('')` | Available character set            |
+| `length`       | `number \| undefined`                                           | `undefined`                                         | Fixed display length with padding  |
+| `padChar`      | `string`                                                        | `' '`                                               | Character used for padding         |
+| `padMode`      | `'auto' \| 'start' \| 'end'`                                    | `'auto'`                                            | Padding alignment                  |
+| `timing`       | `number`                                                        | `60`                                                | Animation timing in milliseconds   |
+| `duration`     | `number`                                                        | `300`                                               | Flip duration in milliseconds      |
+| `easing`       | `string`                                                        | `'ease-in-out'`                                     | CSS easing function                |
+| `size`         | `number \| string`                                              | `'medium'`                                          | Size variant or custom pixel size  |
+| `color`        | `string`                                                        | `'white'`                                           | Text color (CSS or Tailwind class) |
+| `fontFamily`   | `'din' \| 'jetbrains' \| 'mono' \| 'ibm' \| 'roboto' \| 'mont'` | `'din'`                                             | Font family                        |
+| `fontWeight`   | `'extralight' \| 'light' \| 'medium' \| 'semibold' \| 'bold'`   | `'medium'`                                          | Font weight                        |
+| `soundEnabled` | `boolean`                                                       | `true`                                              | Enable sound effects               |
+| `soundUrl`     | `string`                                                        | `'default'`                                         | Custom sound file URL              |
 
-## Styling
+### Size Options
 
-### Colors
-
-Supports both CSS colors and Tailwind classes:
-
-```svelte
-<!-- CSS Colors -->
-<SplitFlap color="#FFD700" />
-<SplitFlap color="rgb(255, 215, 0)" />
-<SplitFlap color="hsl(51, 100%, 50%)" />
-
-<!-- Tailwind Classes -->
-<SplitFlap color="yellow-400" />
-<SplitFlap color="red-500" />
-<SplitFlap color="blue-600" />
-```
-
-### Fonts
-
-Built-in font families:
-
-- `mono` - Monospace (default)
-- `din` - DIN font family
-- `ibm` - IBM Plex Mono
-- `roboto` - Roboto Mono
-- `jetbrains` - JetBrains Mono
-- `mont` - Montserrat
-
-### Sizes
-
-Available sizes:
-
-- `small` - Compact display
-- `medium` - Standard size (default)
-- `large` - Large display
-- `xlarge` - Extra large display
-- `custom` - number
+- `'xsmall'` - 16px
+- `'small'` - 24px
+- `'medium'` - 48px (default)
+- `'large'` - 72px
+- `'xlarge'` - 96px
+- `'2xlarge'` - 120px
+- `'3xlarge'` - 144px
+- `number` - Custom pixel size (e.g., `64`)
 
 ## Examples
 
@@ -115,9 +93,11 @@ Available sizes:
 <SplitFlap
 	text="FLIGHT AB1234"
 	color="#FFD700"
-	fontFamily="mono"
+	fontFamily="din"
 	fontWeight="semibold"
 	size="large"
+	length={16}
+	padMode="end"
 />
 ```
 
@@ -145,22 +125,171 @@ Available sizes:
 	fontWeight="medium"
 	timing={80}
 	duration={250}
+	soundEnabled={true}
 />
 ```
 
 ## Development
 
-To build the library:
+### Prerequisites
+
+- Node.js 20+
+- npm or pnpm
+
+### Setup
 
 ```bash
-npm run build
-```
+# Clone the repository
+git clone https://github.com/socketopp/svelte-split-flap.git
+cd svelte-split-flap
 
-To run the development server:
+# Install dependencies
+npm install
 
-```bash
+# Start development server
 npm run dev
 ```
+
+### Building the Library
+
+```bash
+# Build CSS and package the library
+npm run build
+
+# This runs:
+# 1. npm run build:css - Generates Tailwind CSS from components
+# 2. npm run prepack - Runs svelte-package and publint
+```
+
+### Testing Changes
+
+The project includes a test environment to verify library functionality:
+
+#### Method 1: Automated Testing (Recommended)
+
+```bash
+# Build library, pack it, and install in test project
+npm run test-local
+
+# This will:
+# 1. Build the library (CSS + packaging)
+# 2. Create svelte-split-flap-1.0.4.tgz
+# 3. Install it in test-library/
+# 4. Update dependencies
+
+# Run the test project
+cd test-library
+npm run dev
+```
+
+#### Method 2: Manual Testing
+
+```bash
+# Build and pack the library
+npm run build
+npm pack
+
+# Navigate to test project
+cd test-library
+
+# Remove old version and install new tarball
+npm uninstall svelte-split-flap
+npm install ../svelte-split-flap-[X.Y.Z].tgz
+
+# Start test server
+npm run dev
+```
+
+### Test Project Structure
+
+The `test-library/` folder contains a minimal Svelte 5 application for testing:
+
+```
+test-library/
+├── package.json          # Svelte 5 + Vite setup
+├── vite.config.js        # Vite configuration
+├── index.html            # Entry HTML
+└── src/
+    ├── main.js           # Svelte 5 mount syntax
+    └── App.svelte        # Test component usage
+```
+
+### Testing Different Scenarios
+
+Modify `test-library/src/App.svelte` to test various configurations:
+
+```svelte
+<script>
+	import { SplitFlap } from 'svelte-split-flap';
+	import 'svelte-split-flap/styles.css';
+
+	// Test different scenarios
+	let scenarios = [
+		{ text: 'HELLO WORLD', size: 'medium' },
+		{ text: 'FLIGHT AB1234', size: 'large', fontFamily: 'din' },
+		{ text: '000042', size: 64, fontFamily: 'mono', padMode: 'start' }
+	];
+
+	let currentScenario = $state(0);
+</script>
+
+{#each scenarios as scenario, i}
+	<div class="mb-4">
+		<h3>Scenario {i + 1}</h3>
+		<SplitFlap {...scenario} />
+	</div>
+{/each}
+```
+
+### Verifying the Build
+
+After building, check that these files exist:
+
+- `dist/styles.css` - Generated Tailwind CSS
+- `dist/components/` - Compiled Svelte components
+- `dist/fonts/` - Font files
+- `dist/sounds/` - Audio files
+- `svelte-split-flap-1.0.4.tgz` - Packaged library
+
+### Publishing
+
+```bash
+# Ensure everything builds correctly
+npm run build
+
+# Publish to npm (requires npm login)
+npm publish
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**CSS not loading**: Make sure to import the CSS file:
+
+```javascript
+import 'svelte-split-flap/styles.css';
+```
+
+**Component not rendering**: Ensure you're using Svelte 5 syntax:
+
+```javascript
+import { mount } from 'svelte';
+import App from './App.svelte';
+
+mount(App, { target: document.getElementById('app') });
+```
+
+**Audio not playing**: Check browser console for audio loading errors. The component will fallback gracefully if audio files are unavailable.
+
+**Build errors**: Ensure Node.js 20+ and compatible npm version.
+
+## Browser Support
+
+- Chrome 60+
+- Firefox 55+
+- Safari 11+
+- Edge 79+
 
 ## License
 
@@ -168,4 +297,36 @@ MIT
 
 ## Contributing
 
-Contributions welcome! Please read our contributing guidelines and submit PRs to the main branch.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Test using the test-library project
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
+
+### Development Workflow
+
+1. Make changes to components in `src/lib/`
+2. Test changes: `npm run test-local`
+3. Verify in browser at `http://localhost:5173`
+4. Update documentation if needed
+5. Submit PR with clear description of changes
+
+## Credits
+
+Credits to original creators
+
+- akira02 - [react-split-flap](https://github.com/akira02/react-split-flap)
+- jayKayEss - [react-split-flap-effect](https://github.com/jayKayEss/react-split-flap-effect)
+
+## Roadmap
+
+- [ ] Grid/multi-line displays
+    - [ ] Animation patterns
+- [ ] More font options
+- [ ] Custom sound effects
+- [ ] Accessibility improvements
+- [ ] Implement LongFlap
+- [ ] Implement Emojis/Numbers
+- [ ] Setup UI testing
