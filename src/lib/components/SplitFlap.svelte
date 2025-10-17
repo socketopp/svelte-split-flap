@@ -34,7 +34,9 @@
 		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'} Font family */
 		fontFamily = 'din',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
-		fontWeight = 'medium'
+		fontWeight = 'medium',
+		/** @type {boolean} Whether to enable sound effects */
+		soundEnabled = true
 	} = $props();
 
 	/** @type {string} Processed text after padding/truncation and case conversion */
@@ -45,20 +47,28 @@
 	let previousDisplayValue = $state('');
 	/** @type {boolean} Flag to track if audio is currently playing */
 	let isAudioPlaying = $state(false);
+	/** @type {boolean} Flag to track if this is the initial render */
+	let isInitialRender = $state(true);
 
 	// Create animation context for this instance
 	const animationContext = createAnimationContext();
 
 	// Create unique audio instance for this SplitFlap component
-	const audio = new SplitFlapSound(soundUrl === 'default' ? undefined : soundUrl);
+	const audio = soundEnabled
+		? new SplitFlapSound(soundUrl === 'default' ? undefined : soundUrl)
+		: null;
 
 	// Generate a unique pan position for this instance to avoid phase interference
 	// Random pan between -0.3 and 0.3 (subtle stereo separation)
 	const instancePan = (Math.random() - 0.5) * 0.6;
 
 	// Get reactive animation progress stores
-	const { isAnimating, allComplete } = createAnimationProgress(animationContext); // React to animation state changes for audio control
+	const { isAnimating, allComplete } = createAnimationProgress(animationContext);
+
+	// React to animation state changes for audio control
 	$effect(() => {
+		if (!soundEnabled || !audio) return;
+
 		const animating = $isAnimating;
 		if (animating && !isAudioPlaying) {
 			isAudioPlaying = true;
@@ -70,6 +80,8 @@
 	});
 
 	$effect(() => {
+		if (!soundEnabled || !audio) return;
+
 		const complete = $allComplete;
 		if (complete && isAudioPlaying) {
 			audio.fadeOut(0.3);
@@ -102,15 +114,52 @@
 
 		processed = processed.toUpperCase();
 
-		// Detect text change and reset animation state
+		// Detect text change and handle audio
 		if (processed !== previousDisplayValue) {
 			// Clear all previous flap states for new animation
 			animationContext.clearAllFlaps();
 
 			// Reset audio state
-			if (isAudioPlaying) {
+			if (isAudioPlaying && audio) {
 				audio.fadeOut(0.1);
 				isAudioPlaying = false;
+			}
+
+			// Play sound for initial render or text changes (if text is not empty)
+			if (
+				soundEnabled &&
+				audio &&
+				processed.trim() &&
+				(isInitialRender || previousDisplayValue)
+			) {
+				// Small delay to let the animation context register the flaps
+				setTimeout(() => {
+					if (!isAudioPlaying) {
+						isAudioPlaying = true;
+						audio.play({
+							pan: instancePan,
+							fade: { type: 'in', duration: 0.1 }
+						});
+
+						// For initial render, fade out after a reasonable duration
+						if (isInitialRender) {
+							setTimeout(
+								() => {
+									if (audio && isAudioPlaying) {
+										audio.fadeOut(0.3);
+										isAudioPlaying = false;
+									}
+								},
+								Math.max(timing * processed.length + duration, 800)
+							);
+						}
+					}
+				}, 50);
+			}
+
+			// Mark that initial render is complete
+			if (isInitialRender) {
+				isInitialRender = false;
 			}
 		}
 

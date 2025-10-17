@@ -292,7 +292,10 @@
 				{@const { stack } = getCharStack(finalChar)}
 				{@const flapId = `flap-${rowIndex}-${colIndex}`}
 				<!-- {finalChar !== defaultChar ? 'bg-blue-100' : ''} -->
-				<div class="inline-block" title="Row: {rowIndex}, Col: {colIndex}, Char: '{finalChar}'">
+				<div
+					class="inline-block"
+					title="Row: {rowIndex}, Col: {colIndex}, Char: '{finalChar}'"
+				>
 					<FlapStack
 						{stack}
 						value={targetIndex}

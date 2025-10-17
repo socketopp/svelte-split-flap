@@ -58,22 +58,60 @@ export class SplitFlapSound {
 	/** @type {State} */
 	state = 'idle';
 
-	/**
-	 * Create a new SplitFlapSound instance
-	 * @param {string} [url] - URL of the audio file to load (optional)
-	 */
-	constructor(url) {
-		if (!browser) return;
+	/** @type {string|null} */
+	#workingSoundPath = null; // Add this to store the working path
 
-		if (url) {
-			// Use Web Audio API for custom URLs
-			this.#audioContext = new AudioContext();
-			this.#loadSound(url);
-		} else {
-			// Use simple Audio element for default sound
-			this.#useSimpleAudio = true;
-			this.#simpleAudio = new Audio('/split-flap-audio.mp3');
-		}
+	/**
+	 * Try to load the bundled sound file with fallbacks
+	 * @returns {Promise<void>}
+	 */
+	#tryLoadDefaultSound() {
+		if (!this.#simpleAudio) return Promise.resolve();
+
+		const soundPaths = [
+			'/split-flap-audio.mp3',
+			'/node_modules/svelte-split-flap/dist/sounds/split-flap-audio.mp3',
+			'./node_modules/svelte-split-flap/dist/sounds/split-flap-audio.mp3'
+		];
+
+		return new Promise((resolve) => {
+			let pathIndex = 0;
+
+			const tryNextPath = () => {
+				if (pathIndex >= soundPaths.length) {
+					console.warn('SplitFlap: No sound file found, audio will be silent');
+					resolve();
+					return;
+				}
+
+				if (this.#simpleAudio) {
+					this.#simpleAudio.src = soundPaths[pathIndex];
+
+					const onSuccess = () => {
+						this.#workingSoundPath = this.#simpleAudio?.src || null;
+
+						cleanup();
+						resolve();
+					};
+
+					const onError = () => {
+						cleanup();
+						pathIndex++;
+						tryNextPath();
+					};
+
+					const cleanup = () => {
+						this.#simpleAudio?.removeEventListener('canplaythrough', onSuccess);
+						this.#simpleAudio?.removeEventListener('error', onError);
+					};
+
+					this.#simpleAudio.addEventListener('canplaythrough', onSuccess, { once: true });
+					this.#simpleAudio.addEventListener('error', onError, { once: true });
+				}
+			};
+
+			tryNextPath();
+		});
 	}
 
 	/**
@@ -169,10 +207,42 @@ export class SplitFlapSound {
 	}
 
 	/**
+	 * Create a new SplitFlapSound instance
+	 * @param {string} [url] - URL of the audio file to load (optional)
+	 */
+	constructor(url) {
+		if (!browser) return;
+
+		if (url) {
+			// Use Web Audio API for custom URLs
+			this.#audioContext = new AudioContext();
+			this.#loadSound(url);
+		} else {
+			// Use simple Audio element for default sound
+			this.#useSimpleAudio = true;
+			this.#simpleAudio = new Audio();
+
+			// Wait for sound to load before allowing play
+			this.#tryLoadDefaultSound();
+		}
+	}
+
+	/**
 	 * Play the audio with specified options
 	 * @param {PlayOptions} [options] - Play options
 	 */
-	play(options = {}) {
+	async play(options = {}) {
+		// Wait for audio to be ready if it's still loading
+		if (this.#useSimpleAudio && !this.#workingSoundPath) {
+			// Give it a moment to load, then check again
+			await new Promise((resolve) => setTimeout(resolve, 100));
+
+			if (!this.#workingSoundPath) {
+				console.warn('SplitFlap: Audio still loading, skipping play request');
+				return;
+			}
+		}
+
 		const {
 			volume = 0.6,
 			speed = 1,
@@ -195,8 +265,14 @@ export class SplitFlapSound {
 		this.state = 'running';
 
 		if (this.#useSimpleAudio) {
-			// Create a NEW audio element for each play to avoid conflicts
-			const freshAudio = new Audio('/split-flap-audio.mp3');
+			// Use the working path that was discovered during initialization
+			if (!this.#workingSoundPath) {
+				console.warn('SplitFlap: No working sound path available');
+				return;
+			}
+
+			// Create a NEW audio element for each play using the working path
+			const freshAudio = new Audio(this.#workingSoundPath);
 
 			// If panning is needed, use Web Audio API even for simple audio
 			if (pan !== 0) {
