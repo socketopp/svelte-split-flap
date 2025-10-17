@@ -72,7 +72,8 @@
 				/** @type {number} Previous character index for animation */
 				const newPrevious = cursor.current;
 				/** @type {number} Next character index, wrapping to 0 after last character */
-				const newCurrent = cursor.current >= currentStack.length - 1 ? 0 : cursor.current + 1;
+				const newCurrent =
+					cursor.current >= currentStack.length - 1 ? 0 : cursor.current + 1;
 
 				cursor = {
 					current: newCurrent,

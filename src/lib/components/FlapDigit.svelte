@@ -48,8 +48,7 @@
 			mont: '"Montserrat", sans-serif',
 			din: '"din2014", sans-serif',
 			ibm: '"IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
-			roboto:
-				'"Roboto Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace'
+			roboto: '"Roboto Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace'
 		};
 		return familyMap[/** @type {keyof typeof familyMap} */ (fontFamily)] || familyMap.mono;
 	});
