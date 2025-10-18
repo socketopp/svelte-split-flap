@@ -32,7 +32,7 @@
 
 @font-face {
 	font-family: 'din2014';
-	src: url('/fonts/din/D-DIN.otf') format('opentype');
+	src: url('./fonts/din/D-DIN.otf') format('opentype');
 	font-weight: normal;
 	font-style: normal;
 	font-display: swap;
@@ -40,7 +40,7 @@
 
 @font-face {
 	font-family: 'din';
-	src: url('/fonts/DIN-1451-Mittelschrift-Regular.ttf') format('truetype');
+	src: url('./fonts/DIN-1451-Mittelschrift-Regular.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 	font-display: swap;
@@ -48,7 +48,7 @@
 
 @font-face {
 	font-family: 'euro';
-	src: url('/fonts/EuroStyle-Normal.ttf') format('truetype');
+	src: url('./fonts/EuroStyle-Normal.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 	font-display: swap;
@@ -56,7 +56,7 @@
 
 @font-face {
 	font-family: 'nimbus';
-	src: url('/fonts/Nimbus-Mono-L-Regular.ttf') format('truetype');
+	src: url('./fonts/Nimbus-Mono-L-Regular.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 	font-display: swap;

@@ -3,6 +3,8 @@
 	import { cn } from './cn.js';
 	import { SplitFlapSound } from './modernAudio.js';
 	import { createAnimationContext, createAnimationProgress } from './animationContext.svelte.js';
+	import soundFile from '$lib/sounds/split-flap-audio.mp3';
+
 	/**
 	 * Component props - destructured from $props()
 	 */
@@ -27,7 +29,7 @@
 		easing = 'ease-in-out',
 		/** @type {number|string} Size variant or custom font size in pixels */
 		size = /** @type {number|string} */ ('medium'),
-		/** @type {number} URL of the sound file to play */
+		/** @type {string} URL of the sound file to play */
 		soundUrl = 'default',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
@@ -55,7 +57,7 @@
 
 	// Create unique audio instance for this SplitFlap component
 	const audio = soundEnabled
-		? new SplitFlapSound(soundUrl === 'default' ? undefined : soundUrl)
+		? new SplitFlapSound(soundUrl === 'default' ? soundFile : soundUrl)
 		: null;
 
 	// Generate a unique pan position for this instance to avoid phase interference

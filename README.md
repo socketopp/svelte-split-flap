@@ -38,7 +38,7 @@ npm install svelte-split-flap
 	import { SplitFlap } from 'svelte-split-flap';
 	import 'svelte-split-flap/styles.css';
 
-	let messages = ['WELCOME', 'HELLO', 'GOODBYE'];
+	let messages = ['TOKYO SK07', 'BERLIN 12', 'ATHENS 97'];
 	let currentIndex = 0;
 
 	function changeText() {
@@ -52,8 +52,6 @@ npm install svelte-split-flap
 ```
 
 ## Component API
-
-### SplitFlap Props
 
 ### SplitFlap Props
 
@@ -129,6 +127,47 @@ npm install svelte-split-flap
 />
 ```
 
+### Sound Configuration
+
+```svelte
+<!-- Default bundled sound -->
+<SplitFlap text="HELLO" />
+
+<!-- External URL - uses HTML Audio Element (CORS-friendly) -->
+<SplitFlap text="HELLO" soundUrl="https://www.soundjay.com/communication/typewriter-2.wav" />
+
+<!-- Custom local file in user's public folder -->
+<SplitFlap text="HELLO" soundUrl="/my-custom-sound.mp3" />
+
+<!-- Silent mode -->
+<SplitFlap text="HELLO" soundEnabled={false} />
+```
+
+**Sound Loading Strategy:**
+
+- **Default**: Uses bundled split-flap audio with full features (HTML Audio Element + Web Audio API for advanced features)
+- **External URLs**: Uses HTML Audio Element only (basic playback, no panning/advanced features due to CORS)
+- **Fallback**: Gracefully falls back to silent mode if audio fails to load
+
+**Note**: External URLs have limited audio features due to browser CORS restrictions. For full feature support, use local files or the bundled sound.
+
+## Font Configuration
+
+### Using Built-in Web Fonts (Default)
+
+The library uses web fonts by default for maximum compatibility:
+
+```svelte
+<SplitFlap text="HELLO" fontFamily="jetbrains" />
+<!-- JetBrains Mono -->
+<SplitFlap text="HELLO" fontFamily="ibm" />
+<!-- IBM Plex Mono -->
+<SplitFlap text="HELLO" fontFamily="roboto" />
+<!-- Roboto Mono -->
+<SplitFlap text="HELLO" fontFamily="mont" />
+<!-- Montserrat -->
+```
+
 ## Development
 
 ### Prerequisites
@@ -173,7 +212,7 @@ npm run test-local
 
 # This will:
 # 1. Build the library (CSS + packaging)
-# 2. Create svelte-split-flap-1.0.4.tgz
+# 2. Create svelte-split-flap-1.0.5.tgz
 # 3. Install it in test-library/
 # 4. Update dependencies
 
@@ -227,7 +266,8 @@ Modify `test-library/src/App.svelte` to test various configurations:
 	let scenarios = [
 		{ text: 'HELLO WORLD', size: 'medium' },
 		{ text: 'FLIGHT AB1234', size: 'large', fontFamily: 'din' },
-		{ text: '000042', size: 64, fontFamily: 'mono', padMode: 'start' }
+		{ text: '000042', size: 64, fontFamily: 'mono', padMode: 'start' },
+		{ text: 'CUSTOM SOUND', soundUrl: 'https://www.soundjay.com/misc/beep-07a.wav' }
 	];
 
 	let currentScenario = $state(0);
@@ -247,9 +287,8 @@ After building, check that these files exist:
 
 - `dist/styles.css` - Generated Tailwind CSS
 - `dist/components/` - Compiled Svelte components
-- `dist/fonts/` - Font files
 - `dist/sounds/` - Audio files
-- `svelte-split-flap-1.0.4.tgz` - Packaged library
+- `svelte-split-flap-1.0.5.tgz` - Packaged library
 
 ### Publishing
 
@@ -283,6 +322,13 @@ mount(App, { target: document.getElementById('app') });
 **Audio not playing**: Check browser console for audio loading errors. The component will fallback gracefully if audio files are unavailable.
 
 **Build errors**: Ensure Node.js 20+ and compatible npm version.
+
+**Custom sounds not working**:
+
+- **External URLs**: Should work with any publicly accessible audio file. The library uses HTML Audio Element which doesn't have CORS restrictions.
+- **Local Files**: Place audio files in your `public` folder (e.g., `/my-sound.mp3`)
+- **File Formats**: Ensure the audio format is supported by browsers (MP3, WAV, OGG recommended)
+- **HTTPS**: Some browsers require HTTPS for audio playback in production
 
 ## Browser Support
 
@@ -322,6 +368,7 @@ Credits to original creators
 
 ## Roadmap
 
+- [ ] Custom styles parameter for all components
 - [ ] Grid/multi-line displays
     - [ ] Animation patterns
 - [ ] More font options
@@ -329,4 +376,5 @@ Credits to original creators
 - [ ] Accessibility improvements
 - [ ] Implement LongFlap
 - [ ] Implement Emojis/Numbers
+- [ ] Improve fonts, add capability for using fonts from fontsource
 - [ ] Setup UI testing

@@ -68,28 +68,34 @@ export class SplitFlapSound {
 	#tryLoadDefaultSound() {
 		if (!this.#simpleAudio) return Promise.resolve();
 
-		const soundPaths = [
+		const fallbackPaths = [
+			// Check if user has custom sound in their public folder
 			'/split-flap-audio.mp3',
-			'/node_modules/svelte-split-flap/dist/sounds/split-flap-audio.mp3',
-			'./node_modules/svelte-split-flap/dist/sounds/split-flap-audio.mp3'
+			// Check common CDN/asset paths
+			'/assets/split-flap-audio.mp3',
+			'/sounds/split-flap-audio.mp3'
+			// Fallback: no sound (silent mode)
 		];
 
 		return new Promise((resolve) => {
 			let pathIndex = 0;
 
 			const tryNextPath = () => {
-				if (pathIndex >= soundPaths.length) {
-					console.warn('SplitFlap: No sound file found, audio will be silent');
+				if (pathIndex >= fallbackPaths.length) {
+					console.warn('SplitFlap: No fallback sound found, running in silent mode');
 					resolve();
 					return;
 				}
 
 				if (this.#simpleAudio) {
-					this.#simpleAudio.src = soundPaths[pathIndex];
+					this.#simpleAudio.src = fallbackPaths[pathIndex];
 
 					const onSuccess = () => {
 						this.#workingSoundPath = this.#simpleAudio?.src || null;
-
+						console.debug(
+							'SplitFlap: Fallback sound loaded from:',
+							this.#workingSoundPath
+						);
 						cleanup();
 						resolve();
 					};
@@ -214,15 +220,19 @@ export class SplitFlapSound {
 		if (!browser) return;
 
 		if (url) {
-			// Use Web Audio API for custom URLs
-			this.#audioContext = new AudioContext();
-			this.#loadSound(url);
-		} else {
-			// Use simple Audio element for default sound
+			// Check if this is a bundled file (starts with blob: or data: after Vite processing)
+			// or an external URL (starts with http/https)
+
+			// Use simple Audio element for bundled files (more reliable)
 			this.#useSimpleAudio = true;
 			this.#simpleAudio = new Audio();
-
-			// Wait for sound to load before allowing play
+			this.#workingSoundPath = url;
+			this.#simpleAudio.src = url;
+			// console.debug('SplitFlap: Using bundled sound file:', url);
+		} else {
+			// Fallback to default paths if no URL provided
+			this.#useSimpleAudio = true;
+			this.#simpleAudio = new Audio();
 			this.#tryLoadDefaultSound();
 		}
 	}
@@ -234,7 +244,6 @@ export class SplitFlapSound {
 	async play(options = {}) {
 		// Wait for audio to be ready if it's still loading
 		if (this.#useSimpleAudio && !this.#workingSoundPath) {
-			// Give it a moment to load, then check again
 			await new Promise((resolve) => setTimeout(resolve, 100));
 
 			if (!this.#workingSoundPath) {
@@ -265,35 +274,56 @@ export class SplitFlapSound {
 		this.state = 'running';
 
 		if (this.#useSimpleAudio) {
-			// Use the working path that was discovered during initialization
 			if (!this.#workingSoundPath) {
 				console.warn('SplitFlap: No working sound path available');
 				return;
 			}
 
-			// Create a NEW audio element for each play using the working path
+			// Create a NEW audio element for each play
 			const freshAudio = new Audio(this.#workingSoundPath);
 
-			// If panning is needed, use Web Audio API even for simple audio
-			if (pan !== 0) {
-				// Create Web Audio context for panning
-				if (!this.#audioContext) {
-					this.#audioContext = new AudioContext();
-				}
+			// Check if this is an external URL
+			const isExternalUrl =
+				this.#workingSoundPath.startsWith('http://') ||
+				this.#workingSoundPath.startsWith('https://');
 
-				// Create media element source from the HTML audio element
-				const source = this.#audioContext.createMediaElementSource(freshAudio);
-				this.#volumeNode = this.#createVolumeNode({ gain: volume });
-				this.#panNode = this.#createPanNode({ pan: pan });
+			// For external URLs, skip Web Audio API features due to CORS
+			if (isExternalUrl && pan !== 0) {
+				console.warn(
+					'SplitFlap: Panning not available for external URLs due to CORS restrictions. Using center position.'
+				);
+			}
 
-				if (this.#volumeNode && this.#panNode) {
-					// Chain: HTMLAudio → Volume → Pan → Destination
-					source
-						.connect(this.#volumeNode)
-						.connect(this.#panNode)
-						.connect(this.#audioContext.destination);
+			// Only use Web Audio API for panning if it's NOT an external URL
+			if (pan !== 0 && !isExternalUrl) {
+				try {
+					// Create Web Audio context for panning (local files only)
+					if (!this.#audioContext) {
+						this.#audioContext = new AudioContext();
+					}
+
+					// Create media element source from the HTML audio element
+					const source = this.#audioContext.createMediaElementSource(freshAudio);
+					this.#volumeNode = this.#createVolumeNode({ gain: volume });
+					this.#panNode = this.#createPanNode({ pan: pan });
+
+					if (this.#volumeNode && this.#panNode) {
+						// Chain: HTMLAudio → Volume → Pan → Destination
+						source
+							.connect(this.#volumeNode)
+							.connect(this.#panNode)
+							.connect(this.#audioContext.destination);
+					}
+				} catch (error) {
+					console.warn(
+						'SplitFlap: Web Audio panning failed, using basic playback:',
+						error.message
+					);
+					// Fall back to basic audio playback
+					freshAudio.volume = volume;
 				}
 			} else {
+				// Basic HTML Audio Element playback
 				freshAudio.volume = volume;
 			}
 
@@ -318,7 +348,7 @@ export class SplitFlapSound {
 			return;
 		}
 
-		// Web Audio API playback (for custom URLs)
+		// Web Audio API playback (this path is no longer used but kept for completeness)
 		if (!this.#audioContext || !this.#audioBuffer) {
 			console.warn('Web Audio not ready');
 			return;
