@@ -16,8 +16,11 @@
 	easing="ease-in-out"
 	size={64}
 	length={14}
-	fontFamily="ibm"
-	fontWeight="bold"
+	fontFamily="barlow"
+	fontWeight="medium"
+	styles={{
+		text: 'font-variant-numeric: slashed-zero;'
+	}}
 />
 
 <button onclick={changeText} class="rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">

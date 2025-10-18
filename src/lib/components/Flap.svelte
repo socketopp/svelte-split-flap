@@ -2,6 +2,15 @@
 	import { cn } from './cn.js';
 
 	/**
+	 * @typedef {Object} StyleOverrides
+	 * @property {string} [container] - CSS string for the main container
+	 * @property {string} [digit] - CSS string for individual digit containers
+	 * @property {string} [flap] - CSS string for flap elements
+	 * @property {string} [text] - CSS string for text content
+	 * @property {string} [hinge] - CSS string for the hinge line
+	 */
+
+	/**
 	 * Component props - destructured from $props()
 	 */
 	let {
@@ -15,6 +24,8 @@
 		duration = 300,
 		/** @type {string} CSS easing function for animations */
 		easing = 'ease-in-out',
+		/** @type {StyleOverrides} Custom CSS styles for different components */
+		styles = {},
 		/** @type {import('svelte').Snippet} Slot content to render inside the flap */
 		children
 	} = $props();
@@ -45,9 +56,10 @@
 		backface-visibility: hidden;
 		animation-fill-mode: forwards;
 		${animated && !final && !bottom ? 'transform: rotateX(50deg);' : ''}
+		${styles.flap || ''}
 	`}
 >
-	<span class="block leading-none text-inherit">
+	<span class="block leading-none text-inherit" style={styles.text || ''}>
 		{@render children?.()}
 	</span>
 </div>

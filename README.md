@@ -55,22 +55,23 @@ npm install svelte-split-flap
 
 ### SplitFlap Props
 
-| Prop           | Type                                                            | Default                                             | Description                        |
-| -------------- | --------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
-| `text`         | `string`                                                        | `''`                                                | Text to display                    |
-| `chars`        | `string[]`                                                      | `'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '.split('')` | Available character set            |
-| `length`       | `number \| undefined`                                           | `undefined`                                         | Fixed display length with padding  |
-| `padChar`      | `string`                                                        | `' '`                                               | Character used for padding         |
-| `padMode`      | `'auto' \| 'start' \| 'end'`                                    | `'auto'`                                            | Padding alignment                  |
-| `timing`       | `number`                                                        | `60`                                                | Animation timing in milliseconds   |
-| `duration`     | `number`                                                        | `300`                                               | Flip duration in milliseconds      |
-| `easing`       | `string`                                                        | `'ease-in-out'`                                     | CSS easing function                |
-| `size`         | `number \| string`                                              | `'medium'`                                          | Size variant or custom pixel size  |
-| `color`        | `string`                                                        | `'white'`                                           | Text color (CSS or Tailwind class) |
-| `fontFamily`   | `'din' \| 'jetbrains' \| 'mono' \| 'ibm' \| 'roboto' \| 'mont'` | `'din'`                                             | Font family                        |
-| `fontWeight`   | `'extralight' \| 'light' \| 'medium' \| 'semibold' \| 'bold'`   | `'medium'`                                          | Font weight                        |
-| `soundEnabled` | `boolean`                                                       | `true`                                              | Enable sound effects               |
-| `soundUrl`     | `string`                                                        | `'default'`                                         | Custom sound file URL              |
+| Prop           | Type                                                                                                    | Default                                             | Description                        |
+| -------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| `text`         | `string`                                                                                                | `''`                                                | Text to display                    |
+| `chars`        | `string[]`                                                                                              | `'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '.split('')` | Available character set            |
+| `length`       | `number \| undefined`                                                                                   | `undefined`                                         | Fixed display length with padding  |
+| `padChar`      | `string`                                                                                                | `' '`                                               | Character used for padding         |
+| `padMode`      | `'auto' \| 'start' \| 'end'`                                                                            | `'auto'`                                            | Padding alignment                  |
+| `timing`       | `number`                                                                                                | `60`                                                | Animation timing in milliseconds   |
+| `duration`     | `number`                                                                                                | `300`                                               | Flip duration in milliseconds      |
+| `easing`       | `string`                                                                                                | `'ease-in-out'`                                     | CSS easing function                |
+| `size`         | `number \| string`                                                                                      | `'medium'`                                          | Size variant or custom pixel size  |
+| `color`        | `string`                                                                                                | `'white'`                                           | Text color (CSS or Tailwind class) |
+| `fontFamily`   | `'din' \| 'brains' \| 'mono' \| 'ibm' \| 'roboto' \| 'mont' \| 'barlow' \| 'cabin' \| 'cabinCondensed'` | `'din'`                                             | Font family                        |
+| `fontWeight`   | `'extralight' \| 'light' \| 'medium' \| 'semibold' \| 'bold'`                                           | `'medium'`                                          | Font weight                        |
+| `soundEnabled` | `boolean`                                                                                               | `true`                                              | Enable sound effects               |
+| `soundUrl`     | `string`                                                                                                | `'default'`                                         | Custom sound file URL              |
+| `styles`       | `StyleOverrides`                                                                                        | `{}`                                                | Custom CSS styles for components   |
 
 ### Size Options
 
@@ -82,6 +83,18 @@ npm install svelte-split-flap
 - `'2xlarge'` - 120px
 - `'3xlarge'` - 144px
 - `number` - Custom pixel size (e.g., `64`)
+
+### Style Overrides
+
+The `styles` prop accepts an object with CSS strings for different component parts:
+
+| Style Key   | Target                          | Description                                   |
+| ----------- | ------------------------------- | --------------------------------------------- |
+| `container` | Main container div              | Overall display container styles              |
+| `digit`     | Individual character containers | Digit/character container styles              |
+| `flap`      | Individual flap elements        | Flap panel styles (background, borders, etc.) |
+| `text`      | Text content spans              | Text styling within flaps                     |
+| `hinge`     | Hinge line between flaps        | Center divider line styles                    |
 
 ## Examples
 
@@ -151,6 +164,73 @@ npm install svelte-split-flap
 
 **Note**: External URLs have limited audio features due to browser CORS restrictions. For full feature support, use local files or the bundled sound.
 
+### Custom Styling
+
+Override component styles for complete customization:
+
+```svelte
+<SplitFlap
+	text="CUSTOM"
+	styles={{
+		container:
+			'background: linear-gradient(45deg, #ff6b35, #f7931e); padding: 20px; border-radius: 12px;',
+		digit: 'border: 2px solid #fff; border-radius: 8px; margin: 4px;',
+		flap: 'background: linear-gradient(145deg, #2c3e50, #34495e); border: 1px solid #3498db;',
+		text: 'color: #ecf0f1; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
+		hinge: 'background: #e74c3c; height: 3px; box-shadow: 0 0 5px rgba(0,0,0,0.3);'
+	}}
+/>
+```
+
+### Neon/Cyberpunk Style
+
+```svelte
+<SplitFlap
+	text="CYBER 2077"
+	styles={{
+		container: 'filter: drop-shadow(0 0 10px #00ff41);',
+		flap: 'background: linear-gradient(145deg, #000, #111); border: 1px solid #00ff41; box-shadow: inset 0 1px 1px rgba(0,255,65,0.1);',
+		text: 'color: #00ff41; text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;',
+		hinge: 'background: #00ff41; height: 2px; box-shadow: 0 0 5px #00ff41;'
+	}}
+	fontFamily="mono"
+	size="large"
+/>
+```
+
+### Vintage/Retro Style
+
+```svelte
+<SplitFlap
+	text="DEPARTURE 15:42"
+	styles={{
+		container:
+			'background: #8b4513; padding: 16px; border: 4px solid #654321; border-radius: 4px;',
+		flap: 'background: linear-gradient(145deg, #f4a460, #daa520); border: 1px solid #8b4513; box-shadow: inset 0 1px 2px rgba(255,255,255,0.2);',
+		text: 'color: #2f1b14; font-weight: bold; text-shadow: 0 1px 1px rgba(255,255,255,0.3);',
+		hinge: 'background: #654321; height: 3px;'
+	}}
+	fontFamily="din"
+	size="medium"
+/>
+```
+
+### Minimalist Style
+
+```svelte
+<SplitFlap
+	text="MINIMAL"
+	styles={{
+		container: 'background: #f8f9fa; padding: 12px; border-radius: 8px;',
+		flap: 'background: #ffffff; border: 1px solid #e9ecef; box-shadow: 0 1px 3px rgba(0,0,0,0.1);',
+		text: 'color: #212529; font-weight: 500;',
+		hinge: 'background: #dee2e6; height: 1px;'
+	}}
+	fontFamily="ibm"
+	size="medium"
+/>
+```
+
 ## Font Configuration
 
 ### Using Built-in Web Fonts (Default)
@@ -158,7 +238,7 @@ npm install svelte-split-flap
 The library uses web fonts by default for maximum compatibility:
 
 ```svelte
-<SplitFlap text="HELLO" fontFamily="jetbrains" />
+<SplitFlap text="HELLO" fontFamily="brains" />
 <!-- JetBrains Mono -->
 <SplitFlap text="HELLO" fontFamily="ibm" />
 <!-- IBM Plex Mono -->
@@ -166,6 +246,98 @@ The library uses web fonts by default for maximum compatibility:
 <!-- Roboto Mono -->
 <SplitFlap text="HELLO" fontFamily="mont" />
 <!-- Montserrat -->
+<SplitFlap text="HELLO" fontFamily="barlow" />
+<!-- Barlow Condensed -->
+<SplitFlap text="HELLO" fontFamily="cabin" />
+<!-- Cabin -->
+<SplitFlap text="HELLO" fontFamily="cabinCondensed" /><!-- Cabin Condensed -->
+```
+
+### Font Family Options
+
+| Font Family      | Description                                        | Best For                            |
+| ---------------- | -------------------------------------------------- | ----------------------------------- |
+| `brains`         | JetBrains Mono - Clean monospace with coding focus | Technical displays, code-like text  |
+| `ibm`            | IBM Plex Mono - Professional IBM typeface          | Corporate, professional displays    |
+| `roboto`         | Roboto Mono - Google's versatile monospace         | Modern, clean displays              |
+| `mont`           | Montserrat - Geometric sans-serif                  | Headlines, modern look              |
+| `barlow`         | Barlow Condensed - Tall, condensed sans-serif      | Space-efficient displays, headlines |
+| `cabin`          | Cabin - Humanist sans-serif with warmth            | Friendly, approachable displays     |
+| `cabinCondensed` | Cabin Condensed - Space-saving version             | Compact displays, multiple lines    |
+| `din`            | DIN 1451 - German industrial standard              | Authentic European transport look   |
+| `mono`           | System monospace fallback                          | Universal compatibility             |
+
+### Font Showcase Examples
+
+#### Modern Corporate Style (Barlow Condensed)
+
+```svelte
+<SplitFlap
+	text="QUARTERLY RESULTS"
+	fontFamily="barlow"
+	fontWeight="semibold"
+	size="large"
+	color="#0066cc"
+	styles={{
+		container:
+			'background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px; border-radius: 8px;',
+		flap: 'background: linear-gradient(145deg, #ffffff, #f8f9fa); border: 1px solid #dee2e6;',
+		text: 'color: #0066cc; font-weight: 600;'
+	}}
+/>
+```
+
+#### Friendly Information Display (Cabin)
+
+```svelte
+<SplitFlap
+	text="WELCOME GUESTS"
+	fontFamily="cabin"
+	fontWeight="medium"
+	size="large"
+	styles={{
+		container: 'background: #2c3e50; padding: 18px; border-radius: 12px;',
+		flap: 'background: linear-gradient(145deg, #ecf0f1, #bdc3c7); border: 1px solid #95a5a6;',
+		text: 'color: #2c3e50; font-weight: 500;'
+	}}
+/>
+```
+
+#### Compact Multi-line Display (Cabin Condensed)
+
+```svelte
+<SplitFlap
+	text="GATE 12A BOARDING"
+	fontFamily="cabinCondensed"
+	fontWeight="bold"
+	size="medium"
+	styles={{
+		container: 'background: #1a1a1a; padding: 16px;',
+		flap: 'background: linear-gradient(145deg, #333, #222); border: 1px solid #444;',
+		text: 'color: #ffd700; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.5);'
+	}}
+/>
+```
+
+#### Old School Style with White Text (using new fonts)
+
+```svelte
+<SplitFlap
+	text="PLATFORM 9"
+	fontFamily="barlow"
+	fontWeight="medium"
+	timing={80}
+	duration={350}
+	easing="ease-in-out"
+	size={64}
+	styles={{
+		container:
+			'background: #2c1810; padding: 24px; border: 4px solid #8b4513; border-radius: 8px; box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.4);',
+		flap: 'background: linear-gradient(145deg, #f5f5dc, #e6e6fa); border: 2px solid #8b7355; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.2); border-radius: 2px;',
+		text: 'color: #2f2f2f; font-weight: 600; text-shadow: 0 1px 2px rgba(255,255,255,0.8);',
+		hinge: 'background: linear-gradient(90deg, #654321, #8b4513, #654321); height: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.5);'
+	}}
+/>
 ```
 
 ## Development
@@ -368,7 +540,7 @@ Credits to original creators
 
 ## Roadmap
 
-- [ ] Custom styles parameter for all components
+- ✅ Custom styles parameter for all components
 - [ ] Grid/multi-line displays
     - [ ] Animation patterns
 - [ ] More font options

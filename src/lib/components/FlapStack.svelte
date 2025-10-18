@@ -4,6 +4,15 @@
 	import { getAnimationContext } from './animationContext.svelte.js';
 
 	/**
+	 * @typedef {Object} StyleOverrides
+	 * @property {string} [container] - CSS string for the main container
+	 * @property {string} [digit] - CSS string for individual digit containers
+	 * @property {string} [flap] - CSS string for flap elements
+	 * @property {string} [text] - CSS string for text content
+	 * @property {string} [hinge] - CSS string for the hinge line
+	 */
+
+	/**
 	 * Component props - destructured from $props()
 	 */
 	let {
@@ -25,10 +34,12 @@
 		flapId = '',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'} Font family */
+		/** @type {'din'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'} Font family */
 		fontFamily = 'mono',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
-		fontWeight = 'medium'
+		fontWeight = 'medium',
+		/** @type {StyleOverrides} Custom CSS styles for different components */
+		styles = {}
 	} = $props();
 
 	// Get animation context from parent SplitFlap
@@ -120,4 +131,5 @@
 	{color}
 	{fontFamily}
 	{fontWeight}
+	{styles}
 />

@@ -6,6 +6,15 @@
 	import soundFile from '$lib/sounds/split-flap-audio.mp3';
 
 	/**
+	 * @typedef {Object} StyleOverrides
+	 * @property {string} [container] - CSS string for the main container
+	 * @property {string} [digit] - CSS string for individual digit containers
+	 * @property {string} [flap] - CSS string for flap elements
+	 * @property {string} [text] - CSS string for text content
+	 * @property {string} [hinge] - CSS string for the hinge line
+	 */
+
+	/**
 	 * Component props - destructured from $props()
 	 */
 	let {
@@ -33,12 +42,14 @@
 		soundUrl = 'default',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'jetbrains'|'mono'|'ibm'|'roboto'|'mont'} Font family */
+		/** @type {'din'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'} Font family */
 		fontFamily = 'din',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
 		fontWeight = 'medium',
 		/** @type {boolean} Whether to enable sound effects */
-		soundEnabled = true
+		soundEnabled = true,
+		/** @type {StyleOverrides} Custom CSS styles for different components */
+		styles = {}
 	} = $props();
 
 	/** @type {string} Processed text after padding/truncation and case conversion */
@@ -216,7 +227,7 @@
 		'perspective-1000 flex w-fit flex-row items-center justify-center',
 		displayValue.length === 1 ? 'gap-0' : 'gap-0.5'
 	)}
-	style={`font-size: ${fontSize()};`}
+	style={`font-size: ${fontSize()}; ${styles.container || ''}`}
 	aria-hidden="true"
 	aria-label={text}
 >
@@ -235,6 +246,7 @@
 				{duration}
 				{easing}
 				flapId="single"
+				{styles}
 			/>
 		{/key}
 	{:else}
@@ -252,6 +264,7 @@
 				{duration}
 				{easing}
 				flapId={`flap-${i}`}
+				{styles}
 			/>
 		{/each}
 	{/if}
