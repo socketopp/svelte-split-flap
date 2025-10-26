@@ -5,7 +5,9 @@
 	 * @typedef {Object} StyleOverrides
 	 * @property {string} [container] - CSS string for the main container
 	 * @property {string} [digit] - CSS string for individual digit containers
-	 * @property {string} [flap] - CSS string for flap elements
+	 * @property {string} [flap] - CSS string for flap elements (both halves)
+	 * @property {string} [flapTop] - CSS string for top flap half only
+	 * @property {string} [flapBottom] - CSS string for bottom flap half only
 	 * @property {string} [text] - CSS string for text content
 	 * @property {string} [hinge] - CSS string for the hinge line
 	 */
@@ -29,6 +31,19 @@
 		/** @type {import('svelte').Snippet} Slot content to render inside the flap */
 		children
 	} = $props();
+
+	// Determine which style to use based on flap position with auto-fallback
+	let flapSpecificStyle = $derived(() => {
+		const baseStyle = styles.flap || '';
+		const specificStyle = bottom ? styles.flapBottom || '' : styles.flapTop || '';
+		const combined = `${baseStyle} ${specificStyle}`;
+
+		// Ensure we always have a background to prevent text bleed-through
+		if (!combined.includes('background')) {
+			return `background: linear-gradient(145deg, #1a1a1a 0%, #191919 15%); ${combined}`;
+		}
+		return combined;
+	});
 </script>
 
 <div
@@ -51,12 +66,11 @@
 	style={`
 		animation-duration: ${duration}ms; 
 		animation-timing-function: ${easing};
-		background: linear-gradient(145deg, #1a1a1a 0%, #191919 15%);
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 		backface-visibility: hidden;
 		animation-fill-mode: forwards;
 		${animated && !final && !bottom ? 'transform: rotateX(50deg);' : ''}
-		${styles.flap || ''}
+		${flapSpecificStyle()}
 	`}
 >
 	<span class="block leading-none text-inherit" style={styles.text || ''}>

@@ -22,10 +22,10 @@ npm install svelte-split-flap
 
 ```svelte
 <script>
-	import { SplitFlap } from 'svelte-split-flap';
-	import 'svelte-split-flap/styles.css';
+  import { SplitFlap } from 'svelte-split-flap';
+  import 'svelte-split-flap/styles.css';
 
-	let currentText = 'HELLO WORLD';
+  let currentText = 'HELLO WORLD';
 </script>
 
 <SplitFlap text={currentText} />
@@ -35,15 +35,15 @@ npm install svelte-split-flap
 
 ```svelte
 <script>
-	import { SplitFlap } from 'svelte-split-flap';
-	import 'svelte-split-flap/styles.css';
+  import { SplitFlap } from 'svelte-split-flap';
+  import 'svelte-split-flap/styles.css';
 
-	let messages = ['TOKYO SK07', 'BERLIN 12', 'ATHENS 97'];
-	let currentIndex = 0;
+  let messages = ['TOKYO SK07', 'BERLIN 12', 'ATHENS 97'];
+  let currentIndex = 0;
 
-	function changeText() {
-		currentIndex = (currentIndex + 1) % messages.length;
-	}
+  function changeText() {
+    currentIndex = (currentIndex + 1) % messages.length;
+  }
 </script>
 
 <SplitFlap text={messages[currentIndex]} size="large" fontFamily="din" />
@@ -67,8 +67,8 @@ npm install svelte-split-flap
 | `easing`       | `string`                                                                                                | `'ease-in-out'`                                     | CSS easing function                |
 | `size`         | `number \| string`                                                                                      | `'medium'`                                          | Size variant or custom pixel size  |
 | `color`        | `string`                                                                                                | `'white'`                                           | Text color (CSS or Tailwind class) |
-| `fontFamily`   | `'din' \| 'brains' \| 'mono' \| 'ibm' \| 'roboto' \| 'mont' \| 'barlow' \| 'cabin' \| 'cabinCondensed'` | `'din'`                                             | Font family                        |
-| `fontWeight`   | `'extralight' \| 'light' \| 'medium' \| 'semibold' \| 'bold'`                                           | `'medium'`                                          | Font weight                        |
+| `fontFamily`   | `'din' \| 'brains' \| 'mono' \| 'ibm' \| 'roboto' \| 'mont' \| 'barlow' \| 'cabin' \| 'cabinCondensed'` | `'roboto'`                                          | Font family                        |
+| `fontWeight`   | `'extralight' \| 'light' \| 'medium' \| 'semibold' \| 'bold'`                                           | `'bold'`                                            | Font weight                        |
 | `soundEnabled` | `boolean`                                                                                               | `true`                                              | Enable sound effects               |
 | `soundUrl`     | `string`                                                                                                | `'default'`                                         | Custom sound file URL              |
 | `styles`       | `StyleOverrides`                                                                                        | `{}`                                                | Custom CSS styles for components   |
@@ -88,13 +88,15 @@ npm install svelte-split-flap
 
 The `styles` prop accepts an object with CSS strings for different component parts:
 
-| Style Key   | Target                          | Description                                   |
-| ----------- | ------------------------------- | --------------------------------------------- |
-| `container` | Main container div              | Overall display container styles              |
-| `digit`     | Individual character containers | Digit/character container styles              |
-| `flap`      | Individual flap elements        | Flap panel styles (background, borders, etc.) |
-| `text`      | Text content spans              | Text styling within flaps                     |
-| `hinge`     | Hinge line between flaps        | Center divider line styles                    |
+| Style Key    | Target                          | Description                                                            |
+| ------------ | ------------------------------- | ---------------------------------------------------------------------- |
+| `container`  | Main container div              | Overall display container styles                                       |
+| `digit`      | Individual character containers | Digit/character container styles                                       |
+| `flap`       | Individual flap elements        | Flap panel styles (background, borders, etc.) - applies to both halves |
+| `flapTop`    | Top flap half only              | Styles for upper flap half only                                        |
+| `flapBottom` | Bottom flap half only           | Styles for lower flap half only                                        |
+| `text`       | Text content spans              | Text styling within flaps                                              |
+| `hinge`      | Hinge line between flaps        | Center divider line styles                                             |
 
 ## Examples
 
@@ -102,13 +104,13 @@ The `styles` prop accepts an object with CSS strings for different component par
 
 ```svelte
 <SplitFlap
-	text="FLIGHT AB1234"
-	color="#FFD700"
-	fontFamily="din"
-	fontWeight="semibold"
-	size="large"
-	length={16}
-	padMode="end"
+  text="FLIGHT AB1234"
+  color="#FFD700"
+  fontFamily="din"
+  fontWeight="semibold"
+  size="large"
+  length={16}
+  padMode="end"
 />
 ```
 
@@ -116,13 +118,13 @@ The `styles` prop accepts an object with CSS strings for different component par
 
 ```svelte
 <SplitFlap
-	text="000042"
-	color="green-400"
-	fontFamily="mono"
-	fontWeight="bold"
-	length={6}
-	padMode="start"
-	padChar="0"
+  text="000042"
+  color="green-400"
+  fontFamily="mono"
+  fontWeight="bold"
+  length={6}
+  padMode="start"
+  padChar="0"
 />
 ```
 
@@ -130,13 +132,13 @@ The `styles` prop accepts an object with CSS strings for different component par
 
 ```svelte
 <SplitFlap
-	text="PLATFORM 9¾"
-	color="white"
-	fontFamily="din"
-	fontWeight="medium"
-	timing={80}
-	duration={250}
-	soundEnabled={true}
+  text="PLATFORM 9¾"
+  color="white"
+  fontFamily="din"
+  fontWeight="medium"
+  timing={80}
+  duration={250}
+  soundEnabled={true}
 />
 ```
 
@@ -166,19 +168,57 @@ The `styles` prop accepts an object with CSS strings for different component par
 
 ### Custom Styling
 
+#### Two-Tone Flaps (Different Colors for Top/Bottom)
+
+```svelte
+<SplitFlap
+  text="DEPARTURE"
+  styles={{
+    flapTop:
+      'background: linear-gradient(145deg, #4f46e5, #3730a3); border-bottom: 1px solid #1e1b4b;',
+    flapBottom:
+      'background: linear-gradient(145deg, #dc2626, #991b1b); border-top: 1px solid #7f1d1d;',
+    text: 'color: white; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
+    hinge: 'background: #1f2937; height: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.8);'
+  }}
+  fontFamily="din"
+  size="large"
+/>
+```
+
+#### Classic Airport Style with Split Colors
+
+```svelte
+<SplitFlap
+  text="FLIGHT 1234"
+  styles={{
+    container: 'background: #1a1a1a; padding: 20px; border-radius: 8px;',
+    flapTop:
+      'background: linear-gradient(145deg, #2d2d2d, #1e1e1e); border-bottom: 1px solid #000;',
+    flapBottom:
+      'background: linear-gradient(145deg, #404040, #2d2d2d); border-top: 1px solid #555;',
+    text: 'color: #ffd700; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.5);',
+    hinge: 'background: linear-gradient(90deg, #666, #888, #666); height: 2px;'
+  }}
+  fontFamily="din"
+  fontWeight="bold"
+  size="large"
+/>
+```
+
 Override component styles for complete customization:
 
 ```svelte
 <SplitFlap
-	text="CUSTOM"
-	styles={{
-		container:
-			'background: linear-gradient(45deg, #ff6b35, #f7931e); padding: 20px; border-radius: 12px;',
-		digit: 'border: 2px solid #fff; border-radius: 8px; margin: 4px;',
-		flap: 'background: linear-gradient(145deg, #2c3e50, #34495e); border: 1px solid #3498db;',
-		text: 'color: #ecf0f1; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
-		hinge: 'background: #e74c3c; height: 3px; box-shadow: 0 0 5px rgba(0,0,0,0.3);'
-	}}
+  text="CUSTOM"
+  styles={{
+    container:
+      'background: linear-gradient(45deg, #ff6b35, #f7931e); padding: 20px; border-radius: 12px;',
+    digit: 'border: 2px solid #fff; border-radius: 8px; margin: 4px;',
+    flap: 'background: linear-gradient(145deg, #2c3e50, #34495e); border: 1px solid #3498db;',
+    text: 'color: #ecf0f1; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
+    hinge: 'background: #e74c3c; height: 3px; box-shadow: 0 0 5px rgba(0,0,0,0.3);'
+  }}
 />
 ```
 
@@ -186,15 +226,15 @@ Override component styles for complete customization:
 
 ```svelte
 <SplitFlap
-	text="CYBER 2077"
-	styles={{
-		container: 'filter: drop-shadow(0 0 10px #00ff41);',
-		flap: 'background: linear-gradient(145deg, #000, #111); border: 1px solid #00ff41; box-shadow: inset 0 1px 1px rgba(0,255,65,0.1);',
-		text: 'color: #00ff41; text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;',
-		hinge: 'background: #00ff41; height: 2px; box-shadow: 0 0 5px #00ff41;'
-	}}
-	fontFamily="mono"
-	size="large"
+  text="CYBER 2077"
+  styles={{
+    container: 'filter: drop-shadow(0 0 10px #00ff41);',
+    flap: 'background: linear-gradient(145deg, #000, #111); border: 1px solid #00ff41; box-shadow: inset 0 1px 1px rgba(0,255,65,0.1);',
+    text: 'color: #00ff41; text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;',
+    hinge: 'background: #00ff41; height: 2px; box-shadow: 0 0 5px #00ff41;'
+  }}
+  fontFamily="mono"
+  size="large"
 />
 ```
 
@@ -202,16 +242,16 @@ Override component styles for complete customization:
 
 ```svelte
 <SplitFlap
-	text="DEPARTURE 15:42"
-	styles={{
-		container:
-			'background: #8b4513; padding: 16px; border: 4px solid #654321; border-radius: 4px;',
-		flap: 'background: linear-gradient(145deg, #f4a460, #daa520); border: 1px solid #8b4513; box-shadow: inset 0 1px 2px rgba(255,255,255,0.2);',
-		text: 'color: #2f1b14; font-weight: bold; text-shadow: 0 1px 1px rgba(255,255,255,0.3);',
-		hinge: 'background: #654321; height: 3px;'
-	}}
-	fontFamily="din"
-	size="medium"
+  text="DEPARTURE 15:42"
+  styles={{
+    container:
+      'background: #8b4513; padding: 16px; border: 4px solid #654321; border-radius: 4px;',
+    flap: 'background: linear-gradient(145deg, #f4a460, #daa520); border: 1px solid #8b4513; box-shadow: inset 0 1px 2px rgba(255,255,255,0.2);',
+    text: 'color: #2f1b14; font-weight: bold; text-shadow: 0 1px 1px rgba(255,255,255,0.3);',
+    hinge: 'background: #654321; height: 3px;'
+  }}
+  fontFamily="din"
+  size="medium"
 />
 ```
 
@@ -219,15 +259,15 @@ Override component styles for complete customization:
 
 ```svelte
 <SplitFlap
-	text="MINIMAL"
-	styles={{
-		container: 'background: #f8f9fa; padding: 12px; border-radius: 8px;',
-		flap: 'background: #ffffff; border: 1px solid #e9ecef; box-shadow: 0 1px 3px rgba(0,0,0,0.1);',
-		text: 'color: #212529; font-weight: 500;',
-		hinge: 'background: #dee2e6; height: 1px;'
-	}}
-	fontFamily="ibm"
-	size="medium"
+  text="MINIMAL"
+  styles={{
+    container: 'background: #f8f9fa; padding: 12px; border-radius: 8px;',
+    flap: 'background: #ffffff; border: 1px solid #e9ecef; box-shadow: 0 1px 3px rgba(0,0,0,0.1);',
+    text: 'color: #212529; font-weight: 500;',
+    hinge: 'background: #dee2e6; height: 1px;'
+  }}
+  fontFamily="ibm"
+  size="medium"
 />
 ```
 
@@ -273,17 +313,17 @@ The library uses web fonts by default for maximum compatibility:
 
 ```svelte
 <SplitFlap
-	text="QUARTERLY RESULTS"
-	fontFamily="barlow"
-	fontWeight="semibold"
-	size="large"
-	color="#0066cc"
-	styles={{
-		container:
-			'background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px; border-radius: 8px;',
-		flap: 'background: linear-gradient(145deg, #ffffff, #f8f9fa); border: 1px solid #dee2e6;',
-		text: 'color: #0066cc; font-weight: 600;'
-	}}
+  text="QUARTERLY RESULTS"
+  fontFamily="barlow"
+  fontWeight="semibold"
+  size="large"
+  color="#0066cc"
+  styles={{
+    container:
+      'background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px; border-radius: 8px;',
+    flap: 'background: linear-gradient(145deg, #ffffff, #f8f9fa); border: 1px solid #dee2e6;',
+    text: 'color: #0066cc; font-weight: 600;'
+  }}
 />
 ```
 
@@ -291,15 +331,15 @@ The library uses web fonts by default for maximum compatibility:
 
 ```svelte
 <SplitFlap
-	text="WELCOME GUESTS"
-	fontFamily="cabin"
-	fontWeight="medium"
-	size="large"
-	styles={{
-		container: 'background: #2c3e50; padding: 18px; border-radius: 12px;',
-		flap: 'background: linear-gradient(145deg, #ecf0f1, #bdc3c7); border: 1px solid #95a5a6;',
-		text: 'color: #2c3e50; font-weight: 500;'
-	}}
+  text="WELCOME GUESTS"
+  fontFamily="cabin"
+  fontWeight="medium"
+  size="large"
+  styles={{
+    container: 'background: #2c3e50; padding: 18px; border-radius: 12px;',
+    flap: 'background: linear-gradient(145deg, #ecf0f1, #bdc3c7); border: 1px solid #95a5a6;',
+    text: 'color: #2c3e50; font-weight: 500;'
+  }}
 />
 ```
 
@@ -307,15 +347,15 @@ The library uses web fonts by default for maximum compatibility:
 
 ```svelte
 <SplitFlap
-	text="GATE 12A BOARDING"
-	fontFamily="cabinCondensed"
-	fontWeight="bold"
-	size="medium"
-	styles={{
-		container: 'background: #1a1a1a; padding: 16px;',
-		flap: 'background: linear-gradient(145deg, #333, #222); border: 1px solid #444;',
-		text: 'color: #ffd700; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.5);'
-	}}
+  text="GATE 12A BOARDING"
+  fontFamily="cabinCondensed"
+  fontWeight="bold"
+  size="medium"
+  styles={{
+    container: 'background: #1a1a1a; padding: 16px;',
+    flap: 'background: linear-gradient(145deg, #333, #222); border: 1px solid #444;',
+    text: 'color: #ffd700; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.5);'
+  }}
 />
 ```
 
@@ -323,20 +363,20 @@ The library uses web fonts by default for maximum compatibility:
 
 ```svelte
 <SplitFlap
-	text="PLATFORM 9"
-	fontFamily="barlow"
-	fontWeight="medium"
-	timing={80}
-	duration={350}
-	easing="ease-in-out"
-	size={64}
-	styles={{
-		container:
-			'background: #2c1810; padding: 24px; border: 4px solid #8b4513; border-radius: 8px; box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.4);',
-		flap: 'background: linear-gradient(145deg, #f5f5dc, #e6e6fa); border: 2px solid #8b7355; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.2); border-radius: 2px;',
-		text: 'color: #2f2f2f; font-weight: 600; text-shadow: 0 1px 2px rgba(255,255,255,0.8);',
-		hinge: 'background: linear-gradient(90deg, #654321, #8b4513, #654321); height: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.5);'
-	}}
+  text="PLATFORM 9"
+  fontFamily="barlow"
+  fontWeight="medium"
+  timing={80}
+  duration={350}
+  easing="ease-in-out"
+  size={64}
+  styles={{
+    container:
+      'background: #2c1810; padding: 24px; border: 4px solid #8b4513; border-radius: 8px; box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.4);',
+    flap: 'background: linear-gradient(145deg, #f5f5dc, #e6e6fa); border: 2px solid #8b7355; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.2); border-radius: 2px;',
+    text: 'color: #2f2f2f; font-weight: 600; text-shadow: 0 1px 2px rgba(255,255,255,0.8);',
+    hinge: 'background: linear-gradient(90deg, #654321, #8b4513, #654321); height: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.5);'
+  }}
 />
 ```
 
@@ -431,25 +471,25 @@ Modify `test-library/src/App.svelte` to test various configurations:
 
 ```svelte
 <script>
-	import { SplitFlap } from 'svelte-split-flap';
-	import 'svelte-split-flap/styles.css';
+  import { SplitFlap } from 'svelte-split-flap';
+  import 'svelte-split-flap/styles.css';
 
-	// Test different scenarios
-	let scenarios = [
-		{ text: 'HELLO WORLD', size: 'medium' },
-		{ text: 'FLIGHT AB1234', size: 'large', fontFamily: 'din' },
-		{ text: '000042', size: 64, fontFamily: 'mono', padMode: 'start' },
-		{ text: 'CUSTOM SOUND', soundUrl: 'https://www.soundjay.com/misc/beep-07a.wav' }
-	];
+  // Test different scenarios
+  let scenarios = [
+    { text: 'HELLO WORLD', size: 'medium' },
+    { text: 'FLIGHT AB1234', size: 'large', fontFamily: 'din' },
+    { text: '000042', size: 64, fontFamily: 'mono', padMode: 'start' },
+    { text: 'CUSTOM SOUND', soundUrl: 'https://www.soundjay.com/misc/beep-07a.wav' }
+  ];
 
-	let currentScenario = $state(0);
+  let currentScenario = $state(0);
 </script>
 
 {#each scenarios as scenario, i}
-	<div class="mb-4">
-		<h3>Scenario {i + 1}</h3>
-		<SplitFlap {...scenario} />
-	</div>
+  <div class="mb-4">
+    <h3>Scenario {i + 1}</h3>
+    <SplitFlap {...scenario} />
+  </div>
 {/each}
 ```
 

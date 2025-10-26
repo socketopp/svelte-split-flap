@@ -19,7 +19,10 @@
 	fontFamily="barlow"
 	fontWeight="medium"
 	styles={{
-		text: 'font-variant-numeric: slashed-zero;'
+		flapTop: 'background: black; border-bottom: 1px solid #1e1b4b;',
+		flapBottom: 'background: #3d3d3d; color: #7c7271; border-top: 1px solid #7f1d1d;',
+		text: 'color: white; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
+		hinge: 'background: #757575; height: 1px; box-shadow: 0 1px 2px rgba(0,0,0,0.8);'
 	}}
 />
 

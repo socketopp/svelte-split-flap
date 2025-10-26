@@ -9,7 +9,9 @@
 	 * @typedef {Object} StyleOverrides
 	 * @property {string} [container] - CSS string for the main container
 	 * @property {string} [digit] - CSS string for individual digit containers
-	 * @property {string} [flap] - CSS string for flap elements
+	 * @property {string} [flap] - CSS string for flap elements (both halves)
+	 * @property {string} [flapTop] - CSS string for top flap half only
+	 * @property {string} [flapBottom] - CSS string for bottom flap half only
 	 * @property {string} [text] - CSS string for text content
 	 * @property {string} [hinge] - CSS string for the hinge line
 	 */
@@ -43,9 +45,9 @@
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
 		/** @type {'din'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'} Font family */
-		fontFamily = 'din',
+		fontFamily = 'roboto',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
-		fontWeight = 'medium',
+		fontWeight = 'bold',
 		/** @type {boolean} Whether to enable sound effects */
 		soundEnabled = true,
 		/** @type {StyleOverrides} Custom CSS styles for different components */
