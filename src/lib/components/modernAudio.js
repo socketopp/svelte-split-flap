@@ -38,6 +38,8 @@ export class SplitFlapSound {
 	#simpleAudio;
 	/** @type {boolean} */
 	#useSimpleAudio = false;
+	/** @type {boolean} */
+	#webAudioInitialized = false;
 
 	/** @type {number} */
 	volume = 0.6;
@@ -226,13 +228,15 @@ export class SplitFlapSound {
 			// Use simple Audio element for bundled files (more reliable)
 			this.#useSimpleAudio = true;
 			this.#simpleAudio = new Audio();
+			this.#simpleAudio.preload = 'auto';
+
 			this.#workingSoundPath = url;
 			this.#simpleAudio.src = url;
-			// console.debug('SplitFlap: Using bundled sound file:', url);
 		} else {
 			// Fallback to default paths if no URL provided
 			this.#useSimpleAudio = true;
 			this.#simpleAudio = new Audio();
+			this.#simpleAudio.preload = 'auto';
 			this.#tryLoadDefaultSound();
 		}
 	}
@@ -279,66 +283,80 @@ export class SplitFlapSound {
 				return;
 			}
 
-			// Create a NEW audio element for each play
-			const freshAudio = new Audio(this.#workingSoundPath);
+			// REUSE existing audio element - DON'T create fresh ones
+			if (!this.#simpleAudio) {
+				this.#simpleAudio = new Audio(this.#workingSoundPath);
+				this.#simpleAudio.preload = 'auto';
+			}
+			const audio = this.#simpleAudio;
+
+			// Reset the existing audio for replay
+			audio.pause();
+			audio.currentTime = start;
+			audio.playbackRate = speed;
 
 			// Check if this is an external URL
 			const isExternalUrl =
 				this.#workingSoundPath.startsWith('http://') ||
 				this.#workingSoundPath.startsWith('https://');
 
-			// For external URLs, skip Web Audio API features due to CORS
-			if (isExternalUrl && pan !== 0) {
-				console.warn(
-					'SplitFlap: Panning not available for external URLs due to CORS restrictions. Using center position.'
-				);
-			}
-
-			// Only use Web Audio API for panning if it's NOT an external URL
-			if (pan !== 0 && !isExternalUrl) {
+			// Handle Web Audio API setup for panning (local files only)
+			if (!isExternalUrl) {
 				try {
-					// Create Web Audio context for panning (local files only)
 					if (!this.#audioContext) {
 						this.#audioContext = new AudioContext();
 					}
 
-					// Create media element source from the HTML audio element
-					const source = this.#audioContext.createMediaElementSource(freshAudio);
-					this.#volumeNode = this.#createVolumeNode({ gain: volume });
-					this.#panNode = this.#createPanNode({ pan: pan });
+					// Only create Web Audio nodes once - NEVER recreate MediaElementSource
+					if (!this.#webAudioInitialized) {
+						const source = this.#audioContext.createMediaElementSource(audio);
+						this.#volumeNode = this.#createVolumeNode({ gain: volume });
+						this.#panNode = this.#createPanNode({ pan: pan });
 
-					if (this.#volumeNode && this.#panNode) {
-						// Chain: HTMLAudio → Volume → Pan → Destination
-						source
-							.connect(this.#volumeNode)
-							.connect(this.#panNode)
-							.connect(this.#audioContext.destination);
+						if (this.#volumeNode && this.#panNode) {
+							source
+								.connect(this.#volumeNode)
+								.connect(this.#panNode)
+								.connect(this.#audioContext.destination);
+							this.#webAudioInitialized = true;
+						}
+					} else {
+						// Update existing nodes - MediaElementSource remains connected
+						if (this.#volumeNode) {
+							this.#volumeNode.gain.value = volume;
+						}
+						if (this.#panNode) {
+							this.#panNode.pan.value = pan;
+						}
 					}
 				} catch (error) {
 					console.warn(
 						'SplitFlap: Web Audio panning failed, using basic playback:',
-						error.message
+						error instanceof Error ? error.message : error
 					);
-					// Fall back to basic audio playback
-					freshAudio.volume = volume;
+					audio.volume = volume;
 				}
 			} else {
-				// Basic HTML Audio Element playback
-				freshAudio.volume = volume;
+				// Basic HTML Audio for external URLs
+				audio.volume = volume;
+				if (pan !== 0) {
+					console.warn(
+						'SplitFlap: Panning not available for external URLs due to CORS restrictions.'
+					);
+				}
 			}
 
-			freshAudio.playbackRate = speed;
-			freshAudio.currentTime = start;
-
-			// Store reference to the current playing audio
-			this.#simpleAudio = freshAudio;
-
-			freshAudio.play().catch((error) => {
+			// Play the reused audio element
+			try {
+				await audio.play();
+			} catch (error) {
 				console.error('Simple audio playback failed:', error);
 				this.state = 'idle';
-			});
+				return;
+			}
 
-			freshAudio.onended = () => {
+			// Set up end handler
+			audio.onended = () => {
 				this.state = 'idle';
 				if (loop > 0) {
 					this.play({ ...options, loop: loop - 1 });
@@ -411,25 +429,49 @@ export class SplitFlapSound {
 		if (this.state !== 'running') return;
 
 		if (this.#useSimpleAudio && this.#simpleAudio) {
-			// Simple fade for HTML audio
-			const startVolume = this.#simpleAudio.volume;
-			const fadeSteps = 20;
-			const stepDuration = (duration * 1000) / fadeSteps;
-			const volumeStep = startVolume / fadeSteps;
-			let currentStep = 0;
-
-			const fadeInterval = setInterval(() => {
-				currentStep++;
-				const newVolume = Math.max(0, startVolume - volumeStep * currentStep);
-				if (this.#simpleAudio) {
-					this.#simpleAudio.volume = newVolume;
-				}
-
-				if (newVolume <= 0 || currentStep >= fadeSteps) {
-					clearInterval(fadeInterval);
+			// If using Web Audio API, fade the gain node instead of HTML audio volume
+			if (this.#webAudioInitialized && this.#volumeNode) {
+				const currentTime = this.#audioContext?.currentTime || 0;
+				const currentVolume = this.#volumeNode.gain.value;
+				// Cancel any scheduled changes and fade out
+				this.#volumeNode.gain.cancelScheduledValues(currentTime);
+				this.#volumeNode.gain.setValueAtTime(currentVolume, currentTime);
+				this.#volumeNode.gain.linearRampToValueAtTime(0, currentTime + duration);
+				// Stop after fade and reset volume for next play
+				setTimeout(() => {
+					if (this.#volumeNode) {
+						this.#volumeNode.gain.setValueAtTime(
+							this.volume,
+							currentTime + duration + 0.1
+						);
+					}
 					this.stop();
-				}
-			}, stepDuration);
+				}, duration * 1000);
+			} else {
+				// Simple fade for HTML audio
+				const startVolume = this.#simpleAudio.volume;
+				const fadeSteps = 20;
+				const stepDuration = (duration * 1000) / fadeSteps;
+				const volumeStep = startVolume / fadeSteps;
+				let currentStep = 0;
+
+				const fadeInterval = setInterval(() => {
+					currentStep++;
+					const newVolume = Math.max(0, startVolume - volumeStep * currentStep);
+					if (this.#simpleAudio) {
+						this.#simpleAudio.volume = newVolume;
+					}
+
+					if (newVolume <= 0 || currentStep >= fadeSteps) {
+						clearInterval(fadeInterval);
+						// Reset volume for next play
+						if (this.#simpleAudio) {
+							this.#simpleAudio.volume = this.volume;
+						}
+						this.stop();
+					}
+				}, stepDuration);
+			}
 			return;
 		}
 
