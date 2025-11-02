@@ -1,6 +1,6 @@
 {
 	"name": "svelte-split-flap",
-	"version": "1.0.6",
+	"version": "1.0.7",
 	"description": "A Svelte component library for creating realistic split-flap displays with animations and sound effects",
 	"author": "Sokrates.L",
 	"license": "MIT",
