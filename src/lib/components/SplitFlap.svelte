@@ -60,10 +60,14 @@
 	let mode = $state('alpha');
 	/** @type {string} Previous display value to detect changes */
 	let previousDisplayValue = $state('');
+	/** @type {string} Previous input text to detect actual text changes */
+	let previousInputText = $state('');
 	/** @type {boolean} Flag to track if audio is currently playing */
 	let isAudioPlaying = $state(false);
 	/** @type {boolean} Flag to track if this is the initial render */
 	let isInitialRender = $state(true);
+	/** @type {string} Track the core text content for which audio is currently playing */
+	let audioPlayingForText = $state('');
 
 	// Create animation context for this instance
 	const animationContext = createAnimationContext();
@@ -85,12 +89,25 @@
 		if (!soundEnabled || !audio) return;
 
 		const animating = $isAnimating;
-		if (animating && !isAudioPlaying) {
-			isAudioPlaying = true;
-			audio.play({
-				pan: instancePan,
-				fade: { type: 'in', duration: 0.1 }
-			});
+		// Use core text content (without padding) for audio tracking to avoid
+		// playing multiple times for the same text with different lengths
+		const coreText = text.trim().toUpperCase();
+
+		// Only start audio if animating AND not already playing audio for this core text content
+		if (animating && !isAudioPlaying && audioPlayingForText !== coreText && coreText) {
+			// Small delay to prevent rapid audio restarts
+			setTimeout(() => {
+				// Double-check conditions haven't changed during the delay
+				if ($isAnimating && !isAudioPlaying && audioPlayingForText !== coreText) {
+					isAudioPlaying = true;
+					audioPlayingForText = coreText;
+
+					audio.play({
+						pan: instancePan,
+						fade: { type: 'in', duration: 0.1 }
+					});
+				}
+			}, 50);
 		}
 	});
 
@@ -101,7 +118,20 @@
 		if (complete && isAudioPlaying) {
 			audio.fadeOut(0.3);
 			isAudioPlaying = false;
+			audioPlayingForText = ''; // Reset so audio can play for next text
 		}
+	});
+
+	/**
+	 * Text change handling effect - immediately stops current animation and starts new one
+	 */
+	$effect(() => {
+		// Skip initial render or if text hasn't actually changed
+		if (isInitialRender || text === previousInputText) return;
+
+		// Update the previous input text to prevent loops
+		previousInputText = text;
+		handleImmediateChange();
 	});
 
 	/**
@@ -134,43 +164,8 @@
 			// Clear all previous flap states for new animation
 			animationContext.clearAllFlaps();
 
-			// Reset audio state
-			if (isAudioPlaying && audio) {
-				audio.fadeOut(0.1);
-				isAudioPlaying = false;
-			}
-
-			// Play sound for initial render or text changes (if text is not empty)
-			if (
-				soundEnabled &&
-				audio &&
-				processed.trim() &&
-				(isInitialRender || previousDisplayValue)
-			) {
-				// Small delay to let the animation context register the flaps
-				setTimeout(() => {
-					if (!isAudioPlaying) {
-						isAudioPlaying = true;
-						audio.play({
-							pan: instancePan,
-							fade: { type: 'in', duration: 0.1 }
-						});
-
-						// For initial render, fade out after a reasonable duration
-						if (isInitialRender) {
-							setTimeout(
-								() => {
-									if (audio && isAudioPlaying) {
-										audio.fadeOut(0.3);
-										isAudioPlaying = false;
-									}
-								},
-								Math.max(timing * processed.length + duration, 800)
-							);
-						}
-					}
-				}, 50);
-			}
+			// Audio will be handled purely by the animation-based system
+			// No audio management needed in text processing
 
 			// Mark that initial render is complete
 			if (isInitialRender) {
@@ -186,6 +181,28 @@
 		const isNumeric = chars.every((/** @type {string} */ char) => /^[\s0-9]$/.test(char));
 		mode = isNumeric ? 'num' : 'alpha';
 	});
+
+	/**
+	 * Handle immediate text change - stops current animation and starts new one
+	 */
+	function handleImmediateChange() {
+		// Immediately stop current audio - no fade, just stop
+		if (isAudioPlaying && audio) {
+			try {
+				audio.stop(); // Immediate stop for immediate interruption mode
+				isAudioPlaying = false;
+				audioPlayingForText = '';
+			} catch (error) {
+				console.error('Error stopping audio:', error);
+			}
+		}
+
+		// Clear animation context to stop any ongoing animations
+		animationContext.clearAllFlaps();
+
+		// Let the text processing effect handle the change normally
+		// The new text will trigger new animations and audio
+	}
 
 	/**
 	 * Finds the index of a character in the available character stack
