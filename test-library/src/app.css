@@ -1,0 +1,7 @@
+/*
+ * Test-library entry CSS. Tailwind powers the copied demo-section markup;
+ * the library's own stylesheet (imported in App.svelte, before this file so
+ * Tailwind's preflight lands after it, matching the demo page's order) stays
+ * untouched.
+ */
+@import 'tailwindcss';

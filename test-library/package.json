@@ -1,20 +1,24 @@
 {
-  "name": "test-library",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "vite dev"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "dependencies": {
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
-    "svelte": "^5.39.13",
-    "svelte-split-flap": "file:../svelte-split-flap-1.0.6.tgz",
-    "vite": "^7.1.10"
-  }
+	"name": "test-library",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"dev": "vite dev"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"type": "module",
+	"dependencies": {
+		"@sveltejs/vite-plugin-svelte": "^6.2.1",
+		"svelte": "^5.39.13",
+		"svelte-split-flap": "file:../svelte-split-flap-2.0.0.tgz",
+		"vite": "^7.1.10"
+	},
+	"devDependencies": {
+		"@tailwindcss/vite": "^4.3.5",
+		"tailwindcss": "^4.3.5"
+	}
 }
