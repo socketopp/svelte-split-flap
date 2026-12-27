@@ -1,0 +1,13 @@
+/*
+ * svelte-split-flap — Google Fonts: Cabin Condensed
+ *
+ * Opt-in font sheet for <SplitFlap fontFamily="cabinCondensed" />.
+ * Import only if you use the 'cabinCondensed' fontFamily value:
+ *
+ *   import 'svelte-split-flap/google-fonts/cabinCondensed.css';
+ *
+ * Font binaries are lazy-loaded by the browser per unicode-range subset,
+ * so only the glyphs you actually render are ever downloaded.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cabin+Condensed:wght@400;500;600;700&display=swap');

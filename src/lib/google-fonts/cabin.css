@@ -1,0 +1,13 @@
+/*
+ * svelte-split-flap — Google Fonts: Cabin
+ *
+ * Opt-in font sheet for <SplitFlap fontFamily="cabin" />.
+ * Import only if you use the 'cabin' fontFamily value:
+ *
+ *   import 'svelte-split-flap/google-fonts/cabin.css';
+ *
+ * Font binaries are lazy-loaded by the browser per unicode-range subset,
+ * so only the glyphs you actually render are ever downloaded.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400..700;1,400..700&display=swap');

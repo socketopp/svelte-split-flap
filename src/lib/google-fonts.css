@@ -1,0 +1,35 @@
+/*
+ * svelte-split-flap — opt-in Google Fonts (all families combined).
+ *
+ * The main stylesheet ('svelte-split-flap/styles.css') deliberately does NOT
+ * load anything from a CDN. Import a font sheet *additionally* only if you
+ * use one of the fontFamily values that rely on Google Fonts:
+ *
+ *   'barlow' | 'cabin' | 'cabinCondensed' | 'brains' | 'ibm' | 'mont' | 'roboto' | 'ubuntuMono'
+ *
+ * Prefer per-family sheets so you only pull the CSS for the family you use:
+ *
+ *   import 'svelte-split-flap/google-fonts/barlow.css';  // fontFamily="barlow"
+ *   import 'svelte-split-flap/google-fonts/cabin.css';   // fontFamily="cabin"
+ *   import 'svelte-split-flap/google-fonts/cabinCondensed.css';
+ *   import 'svelte-split-flap/google-fonts/brains.css';
+ *   import 'svelte-split-flap/google-fonts/ibm.css';
+ *   import 'svelte-split-flap/google-fonts/mont.css';
+ *   import 'svelte-split-flap/google-fonts/roboto.css';
+ *   import 'svelte-split-flap/google-fonts/ubuntuMono.css';
+ *
+ * This combined file is a convenience for apps that use several of them.
+ * Either way, the font binaries themselves are lazy-loaded by the browser
+ * per unicode-range subset — only the glyphs you actually render are
+ * downloaded.
+ *
+ * The self-hosted families ('dDin', 'dinish', 'euro', 'nimbus', 'mono')
+ * ship their fonts with the package and need no import here.
+ *
+ * Usage (after 'svelte-split-flap/styles.css'):
+ *
+ *   import 'svelte-split-flap/styles.css';
+ *   import 'svelte-split-flap/google-fonts.css';
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Cabin+Condensed:wght@400;500;600;700&family=Cabin:ital,wght@0,400..700;1,400..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');

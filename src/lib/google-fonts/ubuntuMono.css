@@ -1,0 +1,16 @@
+/*
+ * svelte-split-flap — Google Fonts: Ubuntu Mono
+ *
+ * Opt-in font sheet for <SplitFlap fontFamily="ubuntuMono" />.
+ * Import only if you use the 'ubuntuMono' fontFamily value:
+ *
+ *   import 'svelte-split-flap/google-fonts/ubuntuMono.css';
+ *
+ * Ubuntu Mono ships weights 400 and 700 only (500 does not exist upstream),
+ * so fontWeight="bold" renders the real 700 cut, not a synthesized one.
+ *
+ * Font binaries are lazy-loaded by the browser per unicode-range subset,
+ * so only the glyphs you actually render are ever downloaded.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');

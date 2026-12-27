@@ -1,0 +1,13 @@
+/*
+ * svelte-split-flap — Google Fonts: IBM Plex Mono
+ *
+ * Opt-in font sheet for <SplitFlap fontFamily="ibm" />.
+ * Import only if you use the 'ibm' fontFamily value:
+ *
+ *   import 'svelte-split-flap/google-fonts/ibm.css';
+ *
+ * Font binaries are lazy-loaded by the browser per unicode-range subset,
+ * so only the glyphs you actually render are ever downloaded.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');

@@ -1,0 +1,13 @@
+/*
+ * svelte-split-flap — Google Fonts: JetBrains Mono
+ *
+ * Opt-in font sheet for <SplitFlap fontFamily="brains" />.
+ * Import only if you use the 'brains' fontFamily value:
+ *
+ *   import 'svelte-split-flap/google-fonts/brains.css';
+ *
+ * Font binaries are lazy-loaded by the browser per unicode-range subset,
+ * so only the glyphs you actually render are ever downloaded.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');

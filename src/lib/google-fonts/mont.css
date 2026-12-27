@@ -1,0 +1,13 @@
+/*
+ * svelte-split-flap — Google Fonts: Montserrat
+ *
+ * Opt-in font sheet for <SplitFlap fontFamily="mont" />.
+ * Import only if you use the 'mont' fontFamily value:
+ *
+ *   import 'svelte-split-flap/google-fonts/mont.css';
+ *
+ * Font binaries are lazy-loaded by the browser per unicode-range subset,
+ * so only the glyphs you actually render are ever downloaded.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
