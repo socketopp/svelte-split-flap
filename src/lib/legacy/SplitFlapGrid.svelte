@@ -24,14 +24,20 @@
 		timing = 60,
 		/** @type {number} Duration in milliseconds for the final flip animation */
 		duration = 300,
-		/** @type {string} CSS easing function for animations */
-		easing = 'ease-in-out',
+		/**
+		 * CSS easing function for the flip animations. Undefined (default):
+		 * per-half curves from styles.css (top ease-in, bottom ease-out).
+		 * @type {string|undefined}
+		 */
+		easing = undefined,
 		/** @type {'small'|'medium'|'large'|'xlarge'} Size variant that controls font size */
 		size = 'medium',
 		/** @type {number} Base delay between character animations in ms */
 		charDelay = 100,
 		/** @type {string} URL of the sound file to play */
-		soundUrl = 'default'
+		soundUrl = 'default',
+		/** @type {string} Additional CSS class names appended to the root element */
+		className = ''
 	} = $props();
 
 	/** @type {string[][]} 2D array representing the current grid state */
@@ -279,12 +285,12 @@
 </script>
 
 <div
-	class={cn('perspective-1000 inline-block')}
+	class={cn('sf-grid', className)}
 	style={`font-size: ${size === 'small' ? '16px' : size === 'medium' ? '24px' : size === 'large' ? '36px' : size === 'xlarge' ? '48px' : '24px'}`}
 	aria-label={`Split flap grid ${rows}x${cols} with ${animation} animation`}
 >
 	{#each Array(rows) as _, rowIndex}
-		<div class="flex flex-row items-center justify-start gap-0.5">
+		<div class="sf-grid-row">
 			{#each Array(cols) as _, colIndex}
 				{@const cellKey = `${rowIndex}-${colIndex}`}
 				{@const targetIndex = cellTargets.get(cellKey) || 0}
@@ -293,7 +299,7 @@
 				{@const flapId = `flap-${rowIndex}-${colIndex}`}
 				<!-- {finalChar !== defaultChar ? 'bg-blue-100' : ''} -->
 				<div
-					class="inline-block"
+					class="sf-grid-cell"
 					title="Row: {rowIndex}, Col: {colIndex}, Char: '{finalChar}'"
 				>
 					<FlapStack

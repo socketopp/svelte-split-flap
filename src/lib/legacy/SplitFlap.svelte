@@ -36,22 +36,30 @@
 		timing = 60,
 		/** @type {number} Duration in milliseconds for the final flip animation */
 		duration = 300,
-		/** @type {string} CSS easing function for animations */
-		easing = 'ease-in-out',
+		/**
+		 * CSS easing function for the flip animations. Default (undefined):
+		 * per-half curves from styles.css — top folds with ease-in, bottom
+		 * unfolds with ease-out (react-split-flap's mechanical feel). Passing
+		 * a value overrides both halves inline.
+		 * @type {string|undefined}
+		 */
+		easing = undefined,
 		/** @type {number|string} Size variant or custom font size in pixels */
 		size = /** @type {number|string} */ ('medium'),
 		/** @type {string} URL of the sound file to play */
 		soundUrl = 'default',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'} Font family */
+		/** @type {'dDin'|'dinish'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'|'ubuntuMono'} Font family */
 		fontFamily = 'roboto',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
 		fontWeight = 'bold',
 		/** @type {boolean} Whether to enable sound effects */
 		soundEnabled = true,
 		/** @type {StyleOverrides} Custom CSS styles for different components */
-		styles = {}
+		styles = {},
+		/** @type {string} Additional CSS class names appended to the root element */
+		className = ''
 	} = $props();
 
 	/** @type {string} Processed text after padding/truncation and case conversion */
@@ -242,10 +250,7 @@
 </script>
 
 <div
-	class={cn(
-		'perspective-1000 flex w-fit flex-row items-center justify-center',
-		displayValue.length === 1 ? 'gap-0' : 'gap-0.5'
-	)}
+	class={cn('sf-board', displayValue.length === 1 && 'sf-board--single', className)}
 	style={`font-size: ${fontSize()}; ${styles.container || ''}`}
 	aria-hidden="true"
 	aria-label={text}
@@ -277,7 +282,7 @@
 				{fontWeight}
 				{stack}
 				value={index}
-				mode="alpha"
+				{mode}
 				{timing}
 				{digitWidth}
 				{duration}

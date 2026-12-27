@@ -23,17 +23,23 @@
 		prevValue = '',
 		/** @type {boolean} Whether this is the final animation frame (triggers flip effect) */
 		final = false,
+		/** @type {number} Transition revision; odd/even alternates the flip animation name so every tick restarts it */
+		revision = 0,
 		/** @type {'alpha'|'words'|'num'} Display mode that affects width and behavior */
 		mode = 'alpha',
 		/** @type {number|undefined} Fixed width for the digit container in pixels */
 		digitWidth = undefined,
 		/** @type {number} Duration in milliseconds for flip animations */
 		duration = 300,
-		/** @type {string} CSS easing function for animations */
-		easing = 'ease-in-out',
+		/**
+		 * CSS easing function for the flip animations. Undefined (default):
+		 * per-half curves from styles.css (top ease-in, bottom ease-out).
+		 * @type {string|undefined}
+		 */
+		easing = undefined,
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'} Font family */
+		/** @type {'dDin'|'dinish'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'|'ubuntuMono'} Font family */
 		fontFamily = 'mono',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
 		fontWeight = 'medium',
@@ -41,16 +47,16 @@
 		styles = {}
 	} = $props();
 
-	/** @type {() => string} Computed font weight class */
-	let fontWeightClass = $derived(() => {
+	/** @type {() => string} Computed numeric font weight value */
+	let fontWeightValue = $derived(() => {
 		const weightMap = {
-			extralight: 'font-extralight',
-			light: 'font-light',
-			medium: 'font-medium',
-			semibold: 'font-semibold',
-			bold: 'font-bold'
+			extralight: '200',
+			light: '300',
+			medium: '500',
+			semibold: '600',
+			bold: '700'
 		};
-		return weightMap[/** @type {keyof typeof weightMap} */ (fontWeight)] || 'font-medium';
+		return weightMap[/** @type {keyof typeof weightMap} */ (fontWeight)] || '500';
 	});
 
 	/** @type {() => string} Computed font family inline style */
@@ -59,33 +65,33 @@
 			brains: '"JetBrains Mono", sans-serif',
 			mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 			mont: '"Montserrat", sans-serif',
-			din: '"din2014", sans-serif',
+			// 'dDin' = Datto D-DIN and 'dinish' = DINish — both DIN 1451-style
+			// faces licensed under the SIL OFL 1.1 (see src/lib/fonts/OFL.txt).
+			// See the @font-face rules in styles.css.
+			dDin: '"dDin", sans-serif',
+			dinish: '"DINish", sans-serif',
 			ibm: '"IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
 			roboto: '"Roboto Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
 			barlow: '"Barlow Condensed", sans-serif',
 			cabin: '"Cabin", sans-serif',
-			cabinCondensed: '"Cabin Condensed", sans-serif'
+			cabinCondensed: '"Cabin Condensed", sans-serif',
+			ubuntuMono: '"Ubuntu Mono", monospace'
 		};
 		return familyMap[/** @type {keyof typeof familyMap} */ (fontFamily)] || familyMap.mono;
 	});
 
 	/** @type {string} Computed inline style */
 	let digitStyle = $derived(
-		`${digitWidth ? `width: ${digitWidth}px; ` : ''}color: ${color}; background-color: rgba(24, 34, 22, 1); transform-style: preserve-3d; font-family: ${fontFamilyStyle()}; ${styles.digit || ''}`
+		`${digitWidth ? `width: ${digitWidth}px; ` : ''}color: ${color}; background-color: rgba(24, 34, 22, 1); transform-style: preserve-3d; font-family: ${fontFamilyStyle()}; font-weight: ${fontWeightValue()}; ${styles.digit || ''}`
 	);
 </script>
 
-<!-- Dynamic font family and weight classes -->
 <div
-	class={cn(
-		'relative my-[1px] box-content h-[1em] overflow-hidden rounded-sm text-center leading-none ',
-		fontWeightClass(), // Only use Tailwind for weights
-		{
-			'w-[1.7ch]': mode === 'alpha',
-			'w-full min-w-[2ch]': mode === 'words',
-			'w-[1.1ch]': mode !== 'alpha' && mode !== 'words'
-		}
-	)}
+	class={cn('sf-digit', {
+		'sf-digit--alpha': mode === 'alpha',
+		'sf-digit--words': mode === 'words',
+		'sf-digit--num': mode !== 'alpha' && mode !== 'words'
+	})}
 	style={digitStyle}
 	data-mode={mode}
 >
@@ -100,20 +106,17 @@
 	</Flap>
 
 	<!-- Animated top half flipping from previous to current -->
-	<Flap animated {final} {duration} {easing} {styles}>
+	<Flap animated {final} phase={revision % 2} {duration} {easing} {styles}>
 		{prevValue}
 	</Flap>
 
 	<!-- Animated bottom half appearing after top half flips -->
 	{#if final}
-		<Flap bottom animated {final} {duration} {easing} {styles}>
+		<Flap bottom animated {final} phase={revision % 2} {duration} {easing} {styles}>
 			{value}
 		</Flap>
 	{/if}
 
 	<!-- Hinge line -->
-	<div
-		class="absolute top-1/2 right-0 left-0 z-30 h-[2px] -translate-y-1/2 bg-neutral-100 shadow-sm"
-		style={styles.hinge || ''}
-	></div>
+	<div class="sf-hinge" style={styles.hinge || ''}></div>
 </div>

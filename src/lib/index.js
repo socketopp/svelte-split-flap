@@ -1,5 +1,14 @@
-export { default as SplitFlap } from './components/SplitFlap.svelte';
+export {
+	SplitFlap,
+	LongFlap,
+	SplitFlapSoundGroup,
+	FlapBoard,
+	FlapStack,
+	FlapDigit,
+	Flap
+} from './split-flap/index.js';
+export { Presets } from './split-flap/presets';
 
-export function getBundledSoundUrl() {
-	return '/node_modules/svelte-split-flap/dist/sounds/split-flap-audio.mp3';
-}
+// Resolves the mp3 bundled with the package (dist/sounds/), relative to the
+// installed module so it works under any install layout.
+export { getBundledSoundUrl } from './split-flap/sound.js';

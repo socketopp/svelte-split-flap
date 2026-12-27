@@ -30,13 +30,17 @@
 		digitWidth = undefined,
 		/** @type {number} Duration in milliseconds for the final flip animation */
 		duration = 300,
-		/** @type {string} CSS easing function for animations */
-		easing = 'ease-in-out',
+		/**
+		 * CSS easing function for the flip animations. Undefined (default):
+		 * per-half curves from styles.css (top ease-in, bottom ease-out).
+		 * @type {string|undefined}
+		 */
+		easing = undefined,
 		/** @type {string} Unique identifier for this flap instance */
 		flapId = '',
 		/** @type {string} Text color for the flap characters */
 		color = 'white',
-		/** @type {'din'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'} Font family */
+		/** @type {'dDin'|'dinish'|'brains'|'mono'|'ibm'|'roboto'|'mont'|'barlow'|'cabin'|'cabinCondensed'|'ubuntuMono'} Font family */
 		fontFamily = 'mono',
 		/** @type {'extralight'|'light'|'medium'|'semibold'|'bold'} Font weight */
 		fontWeight = 'medium',
@@ -49,6 +53,22 @@
 
 	/** @type {{current: number, previous: number, target: number}} Cursor state tracking current, previous, and target character indices */
 	let cursor = $state({ current: 0, previous: 0, target: 0 });
+	/**
+	 * Bumped on every target change so the flip animation restarts even for
+	 * single-step transitions (react-split-flap's revision/phase mechanism:
+	 * alternating the animation-name is what forces a CSS restart).
+	 * @type {number}
+	 */
+	let revision = $state(0);
+	/**
+	 * Non-reactive counters for the revision bump. Reading plain lets inside
+	 * the effect (instead of `revision` itself) keeps the effect from taking
+	 * a dependency on the state it writes — a read-write of the same $state
+	 * in one effect would re-run forever.
+	 */
+	let revSeq = 0;
+	/** @type {number|null} Last target index the revision was bumped for */
+	let revTarget = null;
 	/** @type {ReturnType<typeof setInterval>|null} Reference to the active interval timer for character cycling */
 	let interval = null;
 
@@ -75,6 +95,13 @@
 
 		// Continue animation if not at target
 		if (current !== target) {
+			// New phase for the animated flaps -> forces an animation
+			// restart; bumped once per target change, like React's revision
+			if (target !== revTarget) {
+				revTarget = target;
+				revSeq += 1;
+				revision = revSeq;
+			}
 			// Start the animation (startFlap will handle duplicates)
 			animationContext.startFlap(flapId, current, target);
 
@@ -126,6 +153,7 @@
 	value={stack[cursor.current] || ''}
 	prevValue={stack[cursor.previous] || stack[cursor.current] || ''}
 	final={cursor.current === cursor.target}
+	{revision}
 	{mode}
 	{digitWidth}
 	{duration}
