@@ -1,14 +1,25 @@
 # Svelte Split-Flap
 
-A modern Svelte component library for creating realistic split-flap displays with smooth animations and sound effects. Perfect for creating retro mechanical displays with authentic flip animations.
+A Svelte 5 component library for realistic split-flap displays — the train-station
+/ airport board effect. The flip mechanism is a faithful port of
+[`chiakich/react-split-flap`](https://github.com/chiakich/react-split-flap): a
+shared rAF ticker drives every digit, each character rolls one flap-step per
+tick until it lands, and the two-stage flip (top half folds down with `ease-in`,
+bottom half unfolds into place with `ease-out`) matches the original's
+choreography frame for frame.
 
 ## Features
 
-- ✅ **Smooth Animations**: Realistic split-flap flip effects
-- ✅ **Customizable Styling**: Support for colors, fonts, and sizes
-- ✅ **Sound Effects**: Realistic split-flap audio with Web Audio API
-- ✅ **Svelte 5 Ready**: Built with modern Svelte 5 runes
-- ✅ **Self-contained**: No external dependencies required
+- ✅ **Authentic mechanism**: shared ticker, per-character cursors, phase-alternating
+  keyframe restarts, settle promotion (the Safari stale-underlay fix)
+- ✅ **Zero runtime dependencies**, plain hand-written CSS (`.sf-*` classes), Svelte 5 runes
+- ✅ **Themes** (default / light / dark), **sizes**, words mode, custom character sets,
+  `LongFlap` for arbitrary markup on a single flap
+- ✅ **Accessible**: `role="img"` with an `aria-label`, reduced-motion support
+- ✅ **Performance mode** for dense boards (`className="performance-mode"`)
+- ⚠️ **2.0 is a breaking rewrite** — the API changed; legacy features
+  (`SplitFlapGrid`, font-family props, style overrides) live in
+  `src/lib/legacy/` and will be re-integrated later (sound already has)
 
 ## Installation
 
@@ -16,538 +27,434 @@ A modern Svelte component library for creating realistic split-flap displays wit
 npm install svelte-split-flap
 ```
 
+Then import the stylesheet once in your app:
+
+```svelte
+<script>
+	import 'svelte-split-flap/styles.css';
+</script>
+```
+
+The stylesheet is plain, self-contained CSS: it ships only the library's own
+rules (self-hosted fonts, flap animations, and `sf-`-prefixed component
+classes). It contains **no Tailwind, no preflight/global resets, no cascade
+layers and no CDN imports**, so it won't clash with your app's own Tailwind or
+design system.
+
 ## Quick Start
 
-### Basic Usage
-
 ```svelte
 <script>
-	import { SplitFlap } from 'svelte-split-flap';
+	import { SplitFlap, Presets } from 'svelte-split-flap';
 	import 'svelte-split-flap/styles.css';
 
-	let currentText = 'HELLO WORLD';
+	let currentText = $state('HELLO WORLD');
 </script>
 
-<SplitFlap text={currentText} />
+<SplitFlap value={currentText} chars={Presets.ALPHANUM} length={12} />
+
+<button onclick={() => (currentText = 'BONJOUR PARIS')}>Change Text</button>
 ```
 
-### Dynamic Text Updates
-
-```svelte
-<script>
-	import { SplitFlap } from 'svelte-split-flap';
-	import 'svelte-split-flap/styles.css';
-
-	let messages = ['TOKYO SK07', 'BERLIN 12', 'ATHENS 97'];
-	let currentIndex = 0;
-
-	function changeText() {
-		currentIndex = (currentIndex + 1) % messages.length;
-	}
-</script>
-
-<SplitFlap text={messages[currentIndex]} size="large" fontFamily="din" />
-
-<button onclick={changeText}>Change Text</button>
-```
+The default character set is `Presets.NUM` (`0`–`9`), which renders compact
+numeric cells. Pass `chars={Presets.ALPHANUM}` or `Presets.SPECIAL` for text.
 
 ## Component API
 
 ### SplitFlap Props
 
-| Prop           | Type                                                                                                    | Default                                             | Description                        |
-| -------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
-| `text`         | `string`                                                                                                | `''`                                                | Text to display                    |
-| `chars`        | `string[]`                                                                                              | `'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '.split('')` | Available character set            |
-| `length`       | `number \| undefined`                                                                                   | `undefined`                                         | Fixed display length with padding  |
-| `padChar`      | `string`                                                                                                | `' '`                                               | Character used for padding         |
-| `padMode`      | `'auto' \| 'start' \| 'end'`                                                                            | `'auto'`                                            | Padding alignment                  |
-| `timing`       | `number`                                                                                                | `60`                                                | Animation timing in milliseconds   |
-| `duration`     | `number`                                                                                                | `300`                                               | Flip duration in milliseconds      |
-| `easing`       | `string`                                                                                                | `'ease-in-out'`                                     | CSS easing function                |
-| `size`         | `number \| string`                                                                                      | `'medium'`                                          | Size variant or custom pixel size  |
-| `color`        | `string`                                                                                                | `'white'`                                           | Text color (CSS or Tailwind class) |
-| `fontFamily`   | `'din' \| 'brains' \| 'mono' \| 'ibm' \| 'roboto' \| 'mont' \| 'barlow' \| 'cabin' \| 'cabinCondensed'` | `'roboto'`                                          | Font family                        |
-| `fontWeight`   | `'extralight' \| 'light' \| 'medium' \| 'semibold' \| 'bold'`                                           | `'bold'`                                            | Font weight                        |
-| `soundEnabled` | `boolean`                                                                                               | `true`                                              | Enable sound effects               |
-| `soundUrl`     | `string`                                                                                                | `'default'`                                         | Custom sound file URL              |
-| `styles`       | `StyleOverrides`                                                                                        | `{}`                                                | Custom CSS styles for components   |
+| Prop             | Type                                         | Default           | Description                                                               |
+| ---------------- | -------------------------------------------- | ----------------- | ------------------------------------------------------------------------- |
+| `value`          | `string`                                     | —                 | The value to display (required)                                           |
+| `chars`          | `string[]`                                   | `Presets.NUM`     | Characters available for display                                          |
+| `length`         | `number \| undefined`                        | `value.length`    | Number of digits to display; ignored in words mode                        |
+| `mode`           | `'chars' \| 'words'`                         | `'chars'`         | `'words'` shows the whole value on a single flap                          |
+| `padChar`        | `string`                                     | `' '`             | Character used for padding                                                |
+| `align`          | `'auto' \| 'left' \| 'right'`                | `'auto'`          | Padding side; `auto` right-aligns numbers, left-aligns text               |
+| `animateOnMount` | `boolean`                                    | `true`            | Roll from blank to the initial value on mount                             |
+| `digitWidth`     | `number \| undefined`                        | —                 | Custom width per digit, in pixels                                         |
+| `timing`         | `number`                                     | `60`              | Interval between flap steps in milliseconds                               |
+| `duration`       | `number \| undefined`                        | `300`             | Flip animation duration in milliseconds (`160` in performance mode)       |
+| `hinge`          | `boolean`                                    | `true`            | Show the hinge line                                                       |
+| `theme`          | `'default' \| 'light' \| 'dark'`             | `'default'`       | Theme variant                                                             |
+| `size`           | `Size \| number`                             | `'medium'`        | Size variant, or a custom font size in pixels                             |
+| `className`      | `string`                                     | `''`              | Extra CSS classes on the root element                                     |
+| `style`          | `string \| Record<string, string \| number>` | —                 | Inline styles (string or object; use a string for custom properties)      |
+| `background`     | `string \| undefined`                        | —                 | Custom background color/gradient for the flaps                            |
+| `fontColor`      | `string \| undefined`                        | —                 | Custom font color for the flap text                                       |
+| `sound`          | `boolean`                                    | `false`           | Play the split-flap sound while the flaps roll                            |
+| `soundUrl`       | `string`                                     | `'default'`       | Sound file URL — `'default'` uses the mp3 bundled with the package        |
+| `fontFamily`     | `FontFamilyKey \| undefined`                 | Ubuntu Mono stack | Named font family — see [Fonts](#fonts)                                   |
+| `fontWeight`     | `FontWeightKey \| undefined`                 | `'bold'`          | Named font weight `'extralight'`–`'bold'` — see [Fonts](#fonts)           |
+| `styles`         | `StyleOverrides \| undefined`                | `{}`              | Per-part inline style overrides — see [Style overrides](#style-overrides) |
 
-### Size Options
+### Sizes
 
-- `'xsmall'` - 16px
-- `'small'` - 24px
-- `'medium'` - 48px (default)
-- `'large'` - 72px
-- `'xlarge'` - 96px
-- `'2xlarge'` - 120px
-- `'3xlarge'` - 144px
-- `number` - Custom pixel size (e.g., `64`)
+| Size     | Font size |
+| -------- | --------- |
+| `small`  | 20px      |
+| `medium` | 36px      |
+| `large`  | 54px      |
+| `xlarge` | 84px      |
 
-### Style Overrides
+A number sets a custom font size in pixels (e.g. `size={48}`) and replaces the
+preset — digits and flaps scale with it, since they are sized in `ch`/`em`
+units.
 
-The `styles` prop accepts an object with CSS strings for different component parts:
+### Themes
 
-| Style Key    | Target                          | Description                                                            |
-| ------------ | ------------------------------- | ---------------------------------------------------------------------- |
-| `container`  | Main container div              | Overall display container styles                                       |
-| `digit`      | Individual character containers | Digit/character container styles                                       |
-| `flap`       | Individual flap elements        | Flap panel styles (background, borders, etc.) - applies to both halves |
-| `flapTop`    | Top flap half only              | Styles for upper flap half only                                        |
-| `flapBottom` | Bottom flap half only           | Styles for lower flap half only                                        |
-| `text`       | Text content spans              | Text styling within flaps                                              |
-| `hinge`      | Hinge line between flaps        | Center divider line styles                                             |
+`theme="dark"` and `theme="light"` switch the leaf surface, digit background
+and hinge colors (the dark theme is the one used by
+[chiaki.uk's demo](https://chiaki.uk/react-split-flap/)). Adding
+`className="performance-mode"` drops the default duration to 160ms and strips
+shadows/sheen for dense boards.
+
+### CSS custom properties
+
+The component sets these on its root; you can also set them yourself via the
+`style` prop or a parent stylesheet:
+
+| Property                       | Set by            | Effect                                    |
+| ------------------------------ | ----------------- | ----------------------------------------- |
+| `--sf-flap-animation-duration` | `duration` prop   | Flip animation duration (default `300ms`) |
+| `--sf-flap-background`         | `background` prop | Leaf surface (color or gradient)          |
+| `--sf-flap-font-color`         | `fontColor` prop  | Glyph color                               |
+
+### Style overrides
+
+The `styles` prop injects raw CSS declaration strings into each part's inline
+style — handy for one-off looks without writing a stylesheet:
+
+```svelte
+<SplitFlap
+	value="NEON"
+	styles={{
+		text: 'color: #7cffb2; text-shadow: 0 0 8px rgba(124, 255, 178, 0.85)',
+		flap: 'background: linear-gradient(180deg, #16233b 0%, #0c1524 100%)',
+		hinge: 'background: rgba(124, 255, 178, 0.45)'
+	}}
+/>
+```
+
+| Key          | Target element                               |
+| ------------ | -------------------------------------------- |
+| `container`  | The display root (`.sf-display`)             |
+| `digit`      | Each digit (`.sf-digit`)                     |
+| `flap`       | Every flap half — all four `.sf-part` faces  |
+| `flapTop`    | Top flap halves only (`.sf-part--top`)       |
+| `flapBottom` | Bottom flap halves only (`.sf-part--bottom`) |
+| `text`       | The glyph span (`.sf-part-char`)             |
+| `hinge`      | The hinge line (`.sf-hinge`)                 |
+
+Inline declarations win over the `.sf-*` rules in `styles.css`; `container`
+lands last, so it also wins over the declarations the component sets from
+`style`/`background`/`fontColor`. Flip **easing is deliberately not
+overridable**: the two-stage curves (top folds with `ease-in`, bottom unfolds
+with `ease-out`) are stylesheet-owned react-parity behavior — the react
+package has no easing override either. For finer control, target the `.sf-*`
+classes from your own stylesheet instead.
+
+### Character sets and fallback
+
+Digits use `Presets.NUM`, `Presets.ALPHANUM` or `Presets.SPECIAL` (or any
+custom `string[]`). A character missing from the set gets an extended stack:
+the digit performs a full rotation through all chars before landing on the
+fallback — no blank frames, no clipping.
+
+### Words mode
+
+`mode="words"` renders the entire value on a single wide flap (useful for
+short labels). Note: `length === 1` without an explicit `mode` is treated as
+words mode, matching the original library's legacy behavior.
+
+### LongFlap
+
+`LongFlap` shows **arbitrary markup** (Svelte snippets) on a single wide flap —
+status labels, icons, multi-line content. It's the port of the original
+package's `LongFlap` and drives the same flip machinery (the words-mode
+cursor); the "stack" is a list of `{ id, content }` entries and `displayId`
+selects which face is shown.
+
+| Prop             | Type                                         | Default           | Description                                                                                         |
+| ---------------- | -------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------- |
+| `flaps`          | `LongFlapEntry[]`                            | —                 | Available faces: `{ id: string; content: Snippet }` (required)                                      |
+| `displayId`      | `string`                                     | —                 | Face to show; falls back to the first entry when unknown                                            |
+| `animateOnMount` | `boolean`                                    | `true`            | Roll from blank on mount                                                                            |
+| `digitWidth`     | `number \| undefined`                        | —                 | Custom flap width, in pixels                                                                        |
+| `digitHeight`    | `number \| undefined`                        | 50                | Custom flap height, in pixels (flap halves are absolutely positioned, so an unset height collapses) |
+| `timing`         | `number`                                     | `60`              | Interval between flap steps in milliseconds                                                         |
+| `duration`       | `number \| undefined`                        | `300`             | Flip animation duration in milliseconds (`160` in performance mode)                                 |
+| `hinge`          | `boolean`                                    | `true`            | Show the hinge line                                                                                 |
+| `theme`          | `'default' \| 'light' \| 'dark'`             | `'default'`       | Theme variant                                                                                       |
+| `size`           | `Size \| number`                             | `'medium'`        | Size variant, or a custom font size in pixels                                                       |
+| `className`      | `string`                                     | `''`              | Extra CSS classes on the root element                                                               |
+| `style`          | `string \| Record<string, string \| number>` | —                 | Inline styles (string or object; use a string for custom properties)                                |
+| `background`     | `string \| undefined`                        | —                 | Custom background color/gradient for the flaps                                                      |
+| `fontColor`      | `string \| undefined`                        | —                 | Custom font color for the flap text                                                                 |
+| `sound`          | `boolean`                                    | `false`           | Play the split-flap sound while the flap rolls                                                      |
+| `soundUrl`       | `string`                                     | `'default'`       | Sound file URL — `'default'` uses the mp3 bundled with the package                                  |
+| `fontFamily`     | `FontFamilyKey \| undefined`                 | Ubuntu Mono stack | Named font family — see [Fonts](#fonts)                                                             |
+| `fontWeight`     | `FontWeightKey \| undefined`                 | `'bold'`          | Named font weight `'extralight'`–`'bold'` — see [Fonts](#fonts)                                     |
+| `styles`         | `StyleOverrides \| undefined`                | `{}`              | Per-part inline style overrides — see [Style overrides](#style-overrides)                           |
+
+```svelte
+<script>
+	import { LongFlap } from 'svelte-split-flap';
+	import { createRawSnippet } from 'svelte';
+
+	const flaps = [
+		{
+			id: 'boarding',
+			content: createRawSnippet(() => ({ render: () => '<b>BOARDING</b>' }))
+		},
+		{ id: 'delay', content: createRawSnippet(() => ({ render: () => '<b>DELAY</b>' })) }
+	];
+
+	let status = $state('boarding');
+</script>
+
+<LongFlap {flaps} displayId={status} digitWidth={150} digitHeight={35} timing={30} />
+
+<button onclick={() => (status = 'delay')}>Delay it</button>
+```
+
+`content` is any Svelte snippet, so it can reference component state and
+markup. The React original also accepts a `render` callback wrapping its
+output; in Svelte, wrap `<LongFlap>` in your own markup instead.
 
 ## Examples
 
-### Airport-Style Display
+### Real-time clock
+
+```svelte
+<script>
+	import { SplitFlap, Presets } from 'svelte-split-flap';
+
+	let time = $state('');
+
+	$effect(() => {
+		const update = () => {
+			const now = new Date();
+			time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+				.map((n) => String(n).padStart(2, '0'))
+				.join('');
+		};
+		update();
+		const timer = setInterval(update, 1000);
+		return () => clearInterval(timer);
+	});
+</script>
+
+<div style="display: flex; align-items: center; gap: 4px">
+	<SplitFlap value={time.slice(0, 2)} chars={Presets.NUM} length={2} size="large" theme="dark" />
+	<span style="font-size: 48px; font-weight: bold; color: #333">:</span>
+	<SplitFlap value={time.slice(2, 4)} chars={Presets.NUM} length={2} size="large" theme="dark" />
+	<span style="font-size: 48px; font-weight: bold; color: #333">:</span>
+	<SplitFlap value={time.slice(4, 6)} chars={Presets.NUM} length={2} size="large" theme="dark" />
+</div>
+```
+
+### Airport board
+
+```svelte
+<SplitFlap value="NEW YORK JFK" chars={Presets.ALPHANUM} length={14} size="large" />
+```
+
+### Custom surface
 
 ```svelte
 <SplitFlap
-	text="FLIGHT AB1234"
-	color="#FFD700"
-	fontFamily="din"
-	fontWeight="semibold"
-	size="large"
-	length={16}
-	padMode="end"
+	value="DEPARTURES"
+	chars={Presets.ALPHANUM}
+	background="linear-gradient(184deg, #2b2b2b 0%, #141414 25%)"
+	fontColor="#ffd54a"
 />
 ```
 
-### Retro Counter
+## Sound
+
+`SplitFlap` and `LongFlap` can play a split-flap clacking sound while they
+roll. Sound is **off by default** — enable it per component:
 
 ```svelte
-<SplitFlap
-	text="000042"
-	color="green-400"
-	fontFamily="mono"
-	fontWeight="bold"
-	length={6}
-	padMode="start"
-	padChar="0"
-/>
+<SplitFlap value="123456" sound />
 ```
 
-### Train Station Display
+- The default sound is the mp3 bundled with the package; point `soundUrl` at
+  your own file to replace it (any URL the browser can fetch).
+- The bundled mp3 is resolved relative to the package's module. Dev servers
+  that pre-bundle dependencies (Vite does, in dev) move the module and can
+  break that relative URL; the engine then notices the load failure and falls
+  back to an inlined copy of the mp3 on its own — lazily loaded, so apps
+  without sound never fetch it. No configuration needed; production builds
+  and non-bundler consumers keep using the file URL.
+- Audio starts with the animation and fades out when the flaps settle.
+- **One voice, not one per instance**: playing the same file from many
+  components in parallel comb-filters into an audible echo, so displays share
+  a single voice per _sound group_. Wrap a board in `<SplitFlapSoundGroup>`
+  to give it its own voice, independent of other boards on the page:
+
+    ```svelte
+    <script>
+    	import { SplitFlapSoundGroup } from 'svelte-split-flap';
+    </script>
+
+    <SplitFlapSoundGroup>
+    	<FlightBoardRows />
+    </SplitFlapSoundGroup>
+    ```
+
+    Ungrouped displays share one page-wide default voice — sound always works
+    without any grouping, but boards outside a group sound simultaneously as
+    one shared texture.
+
+- **Autoplay policy**: browsers only allow audio after a user gesture on the
+  page, so flips that happen before the first interaction stay silent.
+- Each group's engine is created lazily on its first roll (client-side only)
+  and all groups share one `AudioContext` — safe for dense boards.
+- `getBundledSoundUrl()` (exported from the package root) returns the URL of
+  the bundled mp3 if you want to play it yourself or reference it in markup.
 
 ```svelte
-<SplitFlap
-	text="PLATFORM 9¾"
-	color="white"
-	fontFamily="din"
-	fontWeight="medium"
-	timing={80}
-	duration={250}
-	soundEnabled={true}
-/>
+<script>
+	import { getBundledSoundUrl } from 'svelte-split-flap';
+</script>
+
+<audio src={getBundledSoundUrl()} preload="auto" />
 ```
 
-### Sound Configuration
+## Fonts
+
+Digits default to your system's **Ubuntu Mono**, falling back to Monaco/Menlo
+and then the generic monospace — the default look downloads no fonts at all
+(bold weight).
+
+Pick a family and weight per display:
 
 ```svelte
-<!-- Default bundled sound -->
-<SplitFlap text="HELLO" />
-
-<!-- External URL - uses HTML Audio Element (CORS-friendly) -->
-<SplitFlap text="HELLO" soundUrl="https://www.soundjay.com/communication/typewriter-2.wav" />
-
-<!-- Custom local file in user's public folder -->
-<SplitFlap text="HELLO" soundUrl="/my-custom-sound.mp3" />
-
-<!-- Silent mode -->
-<SplitFlap text="HELLO" soundEnabled={false} />
+<SplitFlap value="123456" fontFamily="dDin" fontWeight="bold" />
 ```
 
-**Sound Loading Strategy:**
+`fontFamily` values (the no-prop default behaves like `'ubuntuMono'`):
 
-- **Default**: Uses bundled split-flap audio with full features (HTML Audio Element + Web Audio API for advanced features)
-- **External URLs**: Uses HTML Audio Element only (basic playback, no panning/advanced features due to CORS)
-- **Fallback**: Gracefully falls back to silent mode if audio fails to load
+| Value            | Source       | Notes                                                    |
+| ---------------- | ------------ | -------------------------------------------------------- |
+| `mono`           | local        | react-split-flap's original stack (Monaco/Menlo first)   |
+| `ubuntuMono`     | local        | default: `'Ubuntu Mono', 'Monaco', 'Menlo', monospace`   |
+| `dDin`           | bundled      | Datto D-DIN (OFL 1.1) — regular + bold, no import needed |
+| `dinish`         | bundled      | DINish (OFL 1.1) — regular + bold, no import needed      |
+| `brains`         | Google Fonts | JetBrains Mono                                           |
+| `ibm`            | Google Fonts | IBM Plex Mono                                            |
+| `roboto`         | Google Fonts | Roboto Mono                                              |
+| `mont`           | Google Fonts | Montserrat                                               |
+| `barlow`         | Google Fonts | Barlow Condensed                                         |
+| `cabin`          | Google Fonts | Cabin                                                    |
+| `cabinCondensed` | Google Fonts | Cabin Condensed                                          |
 
-**Note**: External URLs have limited audio features due to browser CORS restrictions. For full feature support, use local files or the bundled sound.
+The Google-Fonts families are not bundled — import an opt-in sheet for the
+family you use (per family, or all at once):
 
-### Custom Styling
+```js
+import 'svelte-split-flap/google-fonts/roboto.css';
+// or
+import 'svelte-split-flap/google-fonts.css';
+```
 
-#### Two-Tone Flaps (Different Colors for Top/Bottom)
+Font binaries are lazy-loaded by the browser per unicode-range subset, so
+only the glyphs you actually render are ever downloaded.
+
+`fontWeight` accepts `'extralight' | 'light' | 'medium' | 'semibold' |
+'bold'` (CSS 200–700; default `'bold'`). Families lacking the requested
+weight (Ubuntu Mono ships 400/700 only, for example) render with the nearest
+available one.
+
+The bundled DIN-style faces are licensed under the SIL OFL 1.1 — see
+`LICENSES.md`; commercial DIN cuts are not shipped. For anything outside the
+list, set the custom property directly:
 
 ```svelte
-<SplitFlap
-	text="DEPARTURE"
-	styles={{
-		flapTop:
-			'background: linear-gradient(145deg, #4f46e5, #3730a3); border-bottom: 1px solid #1e1b4b;',
-		flapBottom:
-			'background: linear-gradient(145deg, #dc2626, #991b1b); border-top: 1px solid #7f1d1d;',
-		text: 'color: white; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
-		hinge: 'background: #1f2937; height: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.8);'
-	}}
-	fontFamily="din"
-	size="large"
-/>
+<SplitFlap value="123456" style="--sf-flap-font-family: Georgia, serif" />
 ```
 
-#### Classic Airport Style with Split Colors
+## Legacy features (pending re-integration)
 
-```svelte
-<SplitFlap
-	text="FLIGHT 1234"
-	styles={{
-		container: 'background: #1a1a1a; padding: 20px; border-radius: 8px;',
-		flapTop:
-			'background: linear-gradient(145deg, #2d2d2d, #1e1e1e); border-bottom: 1px solid #000;',
-		flapBottom:
-			'background: linear-gradient(145deg, #404040, #2d2d2d); border-top: 1px solid #555;',
-		text: 'color: #ffd700; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.5);',
-		hinge: 'background: linear-gradient(90deg, #666, #888, #666); height: 2px;'
-	}}
-	fontFamily="din"
-	fontWeight="bold"
-	size="large"
-/>
-```
+The 2.0 rewrite replaced the component core with the react-split-flap port.
+Features that predate it still exist in the repo but are not yet wired into
+the public API:
 
-Override component styles for complete customization:
+- **`SplitFlapGrid`** (multi-row boards) and its animation patterns
 
-```svelte
-<SplitFlap
-	text="CUSTOM"
-	styles={{
-		container:
-			'background: linear-gradient(45deg, #ff6b35, #f7931e); padding: 20px; border-radius: 12px;',
-		digit: 'border: 2px solid #fff; border-radius: 8px; margin: 4px;',
-		flap: 'background: linear-gradient(145deg, #2c3e50, #34495e); border: 1px solid #3498db;',
-		text: 'color: #ecf0f1; text-shadow: 0 1px 2px rgba(0,0,0,0.5);',
-		hinge: 'background: #e74c3c; height: 3px; box-shadow: 0 0 5px rgba(0,0,0,0.3);'
-	}}
-/>
-```
+(Sound effects, font selection and the `styles` per-part override bag were
+re-integrated in 2.0 — see [Sound](#sound), [Fonts](#fonts) and
+[Style overrides](#style-overrides). The legacy `easing` prop was dropped on
+purpose: the react original has no easing override either, and the flip
+curves stay with the stylesheet.)
 
-### Neon/Cyberpunk Style
-
-```svelte
-<SplitFlap
-	text="CYBER 2077"
-	styles={{
-		container: 'filter: drop-shadow(0 0 10px #00ff41);',
-		flap: 'background: linear-gradient(145deg, #000, #111); border: 1px solid #00ff41; box-shadow: inset 0 1px 1px rgba(0,255,65,0.1);',
-		text: 'color: #00ff41; text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;',
-		hinge: 'background: #00ff41; height: 2px; box-shadow: 0 0 5px #00ff41;'
-	}}
-	fontFamily="mono"
-	size="large"
-/>
-```
-
-### Vintage/Retro Style
-
-```svelte
-<SplitFlap
-	text="DEPARTURE 15:42"
-	styles={{
-		container:
-			'background: #8b4513; padding: 16px; border: 4px solid #654321; border-radius: 4px;',
-		flap: 'background: linear-gradient(145deg, #f4a460, #daa520); border: 1px solid #8b4513; box-shadow: inset 0 1px 2px rgba(255,255,255,0.2);',
-		text: 'color: #2f1b14; font-weight: bold; text-shadow: 0 1px 1px rgba(255,255,255,0.3);',
-		hinge: 'background: #654321; height: 3px;'
-	}}
-	fontFamily="din"
-	size="medium"
-/>
-```
-
-### Minimalist Style
-
-```svelte
-<SplitFlap
-	text="MINIMAL"
-	styles={{
-		container: 'background: #f8f9fa; padding: 12px; border-radius: 8px;',
-		flap: 'background: #ffffff; border: 1px solid #e9ecef; box-shadow: 0 1px 3px rgba(0,0,0,0.1);',
-		text: 'color: #212529; font-weight: 500;',
-		hinge: 'background: #dee2e6; height: 1px;'
-	}}
-	fontFamily="ibm"
-	size="medium"
-/>
-```
-
-## Font Configuration
-
-### Using Built-in Web Fonts (Default)
-
-The library uses web fonts by default for maximum compatibility:
-
-```svelte
-<SplitFlap text="HELLO" fontFamily="brains" />
-<!-- JetBrains Mono -->
-<SplitFlap text="HELLO" fontFamily="ibm" />
-<!-- IBM Plex Mono -->
-<SplitFlap text="HELLO" fontFamily="roboto" />
-<!-- Roboto Mono -->
-<SplitFlap text="HELLO" fontFamily="mont" />
-<!-- Montserrat -->
-<SplitFlap text="HELLO" fontFamily="barlow" />
-<!-- Barlow Condensed -->
-<SplitFlap text="HELLO" fontFamily="cabin" />
-<!-- Cabin -->
-<SplitFlap text="HELLO" fontFamily="cabinCondensed" /><!-- Cabin Condensed -->
-```
-
-### Font Family Options
-
-| Font Family      | Description                                        | Best For                            |
-| ---------------- | -------------------------------------------------- | ----------------------------------- |
-| `brains`         | JetBrains Mono - Clean monospace with coding focus | Technical displays, code-like text  |
-| `ibm`            | IBM Plex Mono - Professional IBM typeface          | Corporate, professional displays    |
-| `roboto`         | Roboto Mono - Google's versatile monospace         | Modern, clean displays              |
-| `mont`           | Montserrat - Geometric sans-serif                  | Headlines, modern look              |
-| `barlow`         | Barlow Condensed - Tall, condensed sans-serif      | Space-efficient displays, headlines |
-| `cabin`          | Cabin - Humanist sans-serif with warmth            | Friendly, approachable displays     |
-| `cabinCondensed` | Cabin Condensed - Space-saving version             | Compact displays, multiple lines    |
-| `din`            | DIN 1451 - German industrial standard              | Authentic European transport look   |
-| `mono`           | System monospace fallback                          | Universal compatibility             |
-
-### Font Showcase Examples
-
-#### Modern Corporate Style (Barlow Condensed)
-
-```svelte
-<SplitFlap
-	text="QUARTERLY RESULTS"
-	fontFamily="barlow"
-	fontWeight="semibold"
-	size="large"
-	color="#0066cc"
-	styles={{
-		container:
-			'background: linear-gradient(135deg, #f8f9fa, #e9ecef); padding: 20px; border-radius: 8px;',
-		flap: 'background: linear-gradient(145deg, #ffffff, #f8f9fa); border: 1px solid #dee2e6;',
-		text: 'color: #0066cc; font-weight: 600;'
-	}}
-/>
-```
-
-#### Friendly Information Display (Cabin)
-
-```svelte
-<SplitFlap
-	text="WELCOME GUESTS"
-	fontFamily="cabin"
-	fontWeight="medium"
-	size="large"
-	styles={{
-		container: 'background: #2c3e50; padding: 18px; border-radius: 12px;',
-		flap: 'background: linear-gradient(145deg, #ecf0f1, #bdc3c7); border: 1px solid #95a5a6;',
-		text: 'color: #2c3e50; font-weight: 500;'
-	}}
-/>
-```
-
-#### Compact Multi-line Display (Cabin Condensed)
-
-```svelte
-<SplitFlap
-	text="GATE 12A BOARDING"
-	fontFamily="cabinCondensed"
-	fontWeight="bold"
-	size="medium"
-	styles={{
-		container: 'background: #1a1a1a; padding: 16px;',
-		flap: 'background: linear-gradient(145deg, #333, #222); border: 1px solid #444;',
-		text: 'color: #ffd700; font-weight: bold; text-shadow: 0 0 8px rgba(255,215,0,0.5);'
-	}}
-/>
-```
-
-#### Old School Style with White Text (using new fonts)
-
-```svelte
-<SplitFlap
-	text="PLATFORM 9"
-	fontFamily="barlow"
-	fontWeight="medium"
-	timing={80}
-	duration={350}
-	easing="ease-in-out"
-	size={64}
-	styles={{
-		container:
-			'background: #2c1810; padding: 24px; border: 4px solid #8b4513; border-radius: 8px; box-shadow: inset 0 0 20px rgba(0,0,0,0.3), 0 8px 32px rgba(0,0,0,0.4);',
-		flap: 'background: linear-gradient(145deg, #f5f5dc, #e6e6fa); border: 2px solid #8b7355; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.2); border-radius: 2px;',
-		text: 'color: #2f2f2f; font-weight: 600; text-shadow: 0 1px 2px rgba(255,255,255,0.8);',
-		hinge: 'background: linear-gradient(90deg, #654321, #8b4513, #654321); height: 3px; box-shadow: 0 2px 4px rgba(0,0,0,0.5);'
-	}}
-/>
-```
+The old implementations live in `src/lib/legacy/` (they reference the
+pre-2.0 stylesheet classes, which were replaced) and will be re-styled and
+re-integrated feature by feature.
 
 ## Development
 
 ### Prerequisites
 
 - Node.js 20+
-- npm or pnpm
+- npm
 
 ### Setup
 
 ```bash
-# Clone the repository
 git clone https://github.com/socketopp/svelte-split-flap.git
 cd svelte-split-flap
-
-# Install dependencies
 npm install
-
-# Start development server
 npm run dev
 ```
+
+The demo (`src/routes/+page.svelte`) renders the real-time clock ported from
+the reference implementation's ClockDemo. Note: the SvelteKit demo runs on
+whichever port Vite prints (5173 is often taken by other projects).
 
 ### Building the Library
 
 ```bash
-# Build CSS and package the library
-npm run build
-
-# This runs:
-# 1. npm run build:css - Generates Tailwind CSS from components
-# 2. npm run prepack - Runs svelte-package and publint
+npm run prepack   # svelte-kit sync && svelte-package && publint
+npm run check     # svelte-check (JSDoc type checking)
+npm run lint      # prettier --check && eslint
 ```
 
 ### Testing Changes
 
-The project includes a test environment to verify library functionality:
-
-#### Method 1: Automated Testing (Recommended)
-
-```bash
-# Build library, pack it, and install in test project
-npm run test-local
-
-# This will:
-# 1. Build the library (CSS + packaging)
-# 2. Create svelte-split-flap-1.0.5.tgz
-# 3. Install it in test-library/
-# 4. Update dependencies
-
-# Run the test project
-cd test-library
-npm run dev
-```
-
-#### Method 2: Manual Testing
+The project includes a test environment (`test-library/`) that installs the
+packed `.tgz` — not the source — so you smoke-test the real published output.
 
 ```bash
-# Build and pack the library
-npm run build
-npm pack
-
-# Navigate to test project
-cd test-library
-
-# Remove old version and install new tarball
-npm uninstall svelte-split-flap
-npm install ../svelte-split-flap-[X.Y.Z].tgz
-
-# Start test server
-npm run dev
+npm run test-dev   # build + pack + install into test-library/
+cd test-library && npm run dev
 ```
 
-### Test Project Structure
-
-The `test-library/` folder contains a minimal Svelte 5 application for testing:
-
-```
-test-library/
-├── package.json          # Svelte 5 + Vite setup
-├── vite.config.js        # Vite configuration
-├── index.html            # Entry HTML
-└── src/
-    ├── main.js           # Svelte 5 mount syntax
-    └── App.svelte        # Test component usage
-```
-
-### Testing Different Scenarios
-
-Modify `test-library/src/App.svelte` to test various configurations:
-
-```svelte
-<script>
-	import { SplitFlap } from 'svelte-split-flap';
-	import 'svelte-split-flap/styles.css';
-
-	// Test different scenarios
-	let scenarios = [
-		{ text: 'HELLO WORLD', size: 'medium' },
-		{ text: 'FLIGHT AB1234', size: 'large', fontFamily: 'din' },
-		{ text: '000042', size: 64, fontFamily: 'mono', padMode: 'start' },
-		{ text: 'CUSTOM SOUND', soundUrl: 'https://www.soundjay.com/misc/beep-07a.wav' }
-	];
-
-	let currentScenario = $state(0);
-</script>
-
-{#each scenarios as scenario, i}
-	<div class="mb-4">
-		<h3>Scenario {i + 1}</h3>
-		<SplitFlap {...scenario} />
-	</div>
-{/each}
-```
+> ⚠️ `test-library/` still targets the 1.x API and will be updated for 2.0.
 
 ### Verifying the Build
 
-After building, check that these files exist:
+After building, check that these exist:
 
-- `dist/styles.css` - Generated Tailwind CSS
-- `dist/components/` - Compiled Svelte components
-- `dist/sounds/` - Audio files
-- `svelte-split-flap-1.0.X.tgz` - Packaged library
+- `dist/styles.css` — the library stylesheet
+- `dist/split-flap/` — compiled Svelte components
+- `dist/fonts/` — self-hosted fonts
+- `svelte-split-flap-<version>.tgz` — packaged library
 
 ### Publishing
 
 ```bash
-# Ensure everything builds correctly
 npm run build
-
-# Publish to npm (requires npm login)
 npm publish
 ```
 
-## Troubleshooting
-
-### Common Issues
-
-**CSS not loading**: Make sure to import the CSS file:
-
-```javascript
-import 'svelte-split-flap/styles.css';
-```
-
-**Component not rendering**: Ensure you're using Svelte 5 syntax:
-
-```javascript
-import { mount } from 'svelte';
-import App from './App.svelte';
-
-mount(App, { target: document.getElementById('app') });
-```
-
-**Audio not playing**: Check browser console for audio loading errors. The component will fallback gracefully if audio files are unavailable.
-
-**Build errors**: Ensure Node.js 20+ and compatible npm version.
-
-**Custom sounds not working**:
-
-- **External URLs**: Should work with any publicly accessible audio file. The library uses HTML Audio Element which doesn't have CORS restrictions.
-- **Local Files**: Place audio files in your `public` folder (e.g., `/my-sound.mp3`)
-- **File Formats**: Ensure the audio format is supported by browsers (MP3, WAV, OGG recommended)
-- **HTTPS**: Some browsers require HTTPS for audio playback in production
-
 ## Browser Support
 
-- Chrome 60+
-- Firefox 55+
-- Safari 11+
-- Edge 79+
+Modern evergreen browsers (Chrome, Firefox, Safari, Edge). Relies on CSS 3D
+transforms, CSS custom properties, `contain`, and `@keyframes` — all widely
+supported.
 
 ## License
 
@@ -563,30 +470,24 @@ MIT
 6. Push to the branch (`git push origin feature/amazing-feature`)
 7. Open a Pull Request
 
-### Development Workflow
-
-1. Make changes to components in `src/lib/`
-2. Test changes: `npm run test-local`
-3. Verify in browser at `http://localhost:5173`
-4. Update documentation if needed
-5. Submit PR with clear description of changes
-
 ## Credits
 
-Credits to original creators
+The flip mechanism, keyframe choreography and demo design are a port of:
 
-- akira02 - [react-split-flap](https://github.com/akira02/react-split-flap)
+- [chiakich/react-split-flap](https://github.com/chiakich/react-split-flap) — originally
+  published under the `akira02` handle; the old URL redirects to the renamed account.
+
+Other split-flap implementations that inspired the ecosystem:
+
 - jayKayEss - [react-split-flap-effect](https://github.com/jayKayEss/react-split-flap-effect)
 
 ## Roadmap
 
-- ✅ Custom styles parameter for all components
-- [ ] Grid/multi-line displays
-    - [ ] Animation patterns
-- [ ] More font options
-- [ ] Custom sound effects
-- [ ] Accessibility improvements
-- [ ] Implement LongFlap
-- [ ] Implement Emojis/Numbers
-- [ ] Improve fonts, add capability for using fonts from fontsource
-- [ ] Setup UI testing
+- [x] react-split-flap mechanism port (2.0)
+- [x] Re-integrate sound effects (`sound` / `soundUrl` props)
+- [x] Re-integrate font selection (`fontFamily` / `fontWeight`)
+- [x] Re-integrate per-part style overrides (`styles` prop; easing intentionally dropped)
+- [ ] Re-integrate `SplitFlapGrid` (multi-row displays)
+- [x] Update `test-library/` for the 2.0 API
+- [ ] Accessibility improvements (focus states, high-contrast mode)
+- [x] Implement LongFlap
