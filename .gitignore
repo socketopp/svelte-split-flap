@@ -8,10 +8,17 @@ node_modules
 /.svelte-kit
 /build
 /dist
+test-library/dist
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated from src/lib/sounds/split-flap-audio.mp3 by scripts/inline-sound.mjs
+src/lib/split-flap/bundled-sound-data.js
+
+# Local agent/MCP config
+opencode.json
 
 # Env
 .env
@@ -24,3 +31,10 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 code_bits.txt
 svelte-split-flap-*.tgz
+
+# Personal notes / experiment log
+improvements.md
+DOCS.md
+TODO.md
+
+progress.txt

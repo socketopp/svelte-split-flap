@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Generated from src/lib/sounds/split-flap-audio.mp3 by scripts/inline-sound.mjs
+src/lib/split-flap/bundled-sound-data.js
