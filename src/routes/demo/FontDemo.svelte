@@ -2,9 +2,10 @@
 	import SplitFlap from '$lib/split-flap/SplitFlap.svelte';
 	import { Presets } from '$lib/split-flap/presets';
 	import DemoSection from './DemoSection.svelte';
-	// The demo showcases every Google-Fonts family, so it pulls the combined
-	// opt-in sheet (the per-family sheets are the lightweight alternative).
-	// dDin and DINish are self-hosted in styles.css and need no import.
+	// The demo showcases every bundled and Google-Fonts family, so it pulls
+	// the combined opt-in sheet (the per-family sheets are the lightweight
+	// alternative). dDin, DINish and TeX Gyre Heros are self-hosted in
+	// styles.css and need no import; nimbusSans uses a system-installed copy.
 	import '$lib/google-fonts.css';
 
 	// Font selection demo — the fontFamily/fontWeight props of SplitFlap.
@@ -12,8 +13,11 @@
 	const families = [
 		'mono',
 		'ubuntuMono',
+		'nimbusSans',
 		'dDin',
 		'dinish',
+		'heros',
+		'herosCondensed',
 		'brains',
 		'ibm',
 		'roboto',
@@ -27,8 +31,11 @@
 	const familyLabels = {
 		mono: 'mono',
 		ubuntuMono: 'Ubuntu Mono',
+		nimbusSans: 'Nimbus Sans',
 		dDin: 'D-DIN',
 		dinish: 'DINish',
+		heros: 'TeX Gyre Heros',
+		herosCondensed: 'TeX Gyre Heros Cn',
 		brains: 'JetBrains Mono',
 		ibm: 'IBM Plex Mono',
 		roboto: 'Roboto Mono',
@@ -55,9 +62,9 @@
 	<h2 class="mb-4 flex items-center gap-2 text-2xl font-bold text-[#2d3748]">Fonts</h2>
 	<p class="mb-6 text-[0.95rem] text-[#4a5568]">
 		Pick a family and weight — the default is your system's Ubuntu Mono (nothing is downloaded).
-		D-DIN and DINish ship with the package (OFL license); the Google-Fonts families load from
-		their opt-in sheets. Families lacking the chosen weight render with the nearest available
-		one.
+		D-DIN, DINish and TeX Gyre Heros ship with the package; Nimbus Sans uses your system copy
+		when installed; the Google-Fonts families load from their opt-in sheets. Families lacking
+		the chosen weight render with the nearest available one.
 	</p>
 
 	<p class="mb-2 text-[0.9rem] font-bold text-[#4a5568]">Family:</p>

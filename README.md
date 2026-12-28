@@ -337,19 +337,22 @@ Pick a family and weight per display:
 
 `fontFamily` values (the no-prop default behaves like `'ubuntuMono'`):
 
-| Value            | Source       | Notes                                                    |
-| ---------------- | ------------ | -------------------------------------------------------- |
-| `mono`           | local        | react-split-flap's original stack (Monaco/Menlo first)   |
-| `ubuntuMono`     | local        | default: `'Ubuntu Mono', 'Monaco', 'Menlo', monospace`   |
-| `dDin`           | bundled      | Datto D-DIN (OFL 1.1) — regular + bold, no import needed |
-| `dinish`         | bundled      | DINish (OFL 1.1) — regular + bold, no import needed      |
-| `brains`         | Google Fonts | JetBrains Mono                                           |
-| `ibm`            | Google Fonts | IBM Plex Mono                                            |
-| `roboto`         | Google Fonts | Roboto Mono                                              |
-| `mont`           | Google Fonts | Montserrat                                               |
-| `barlow`         | Google Fonts | Barlow Condensed                                         |
-| `cabin`          | Google Fonts | Cabin                                                    |
-| `cabinCondensed` | Google Fonts | Cabin Condensed                                          |
+| Value            | Source       | Notes                                                                                     |
+| ---------------- | ------------ | ----------------------------------------------------------------------------------------- |
+| `mono`           | local        | react-split-flap's original stack (Monaco/Menlo first)                                    |
+| `ubuntuMono`     | local        | default: `'Ubuntu Mono', 'Monaco', 'Menlo', monospace`                                    |
+| `nimbusSans`     | local        | URW Nimbus Sans — Helvetica clone, not bundled; falls back to Helvetica/Arial when absent |
+| `dDin`           | bundled      | Datto D-DIN (OFL 1.1) — regular + bold, no import needed                                  |
+| `dinish`         | bundled      | DINish (OFL 1.1) — regular + bold, no import needed                                       |
+| `heros`          | bundled      | TeX Gyre Heros (GUST license) — Helvetica clone, regular + bold, no import needed         |
+| `herosCondensed` | bundled      | TeX Gyre Heros Cn (GUST license) — condensed cut, regular + bold, no import needed        |
+| `brains`         | Google Fonts | JetBrains Mono                                                                            |
+| `ibm`            | Google Fonts | IBM Plex Mono                                                                             |
+| `roboto`         | Google Fonts | Roboto Mono                                                                               |
+| `mont`           | Google Fonts | Montserrat                                                                                |
+| `barlow`         | Google Fonts | Barlow Condensed                                                                          |
+| `cabin`          | Google Fonts | Cabin                                                                                     |
+| `cabinCondensed` | Google Fonts | Cabin Condensed                                                                           |
 
 The Google-Fonts families are not bundled — import an opt-in sheet for the
 family you use (per family, or all at once):

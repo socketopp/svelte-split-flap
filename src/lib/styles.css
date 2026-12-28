@@ -38,9 +38,10 @@
  * font sheet as well — per family, e.g.:
  *   import 'svelte-split-flap/google-fonts/barlow.css';
  * (or 'svelte-split-flap/google-fonts.css' for all of them at once).
- * The self-hosted families (dDin, dinish, euro, nimbus, mono) need nothing
- * extra. The self-hosted DIN faces are licensed under the SIL OFL 1.1 —
- * see src/lib/fonts/OFL.txt and LICENSES.md.
+ * The self-hosted families (dDin, dinish, heros, herosCondensed, euro,
+ * nimbus, mono) need nothing extra. The self-hosted DIN faces are licensed
+ * under the SIL OFL 1.1 and the TeX Gyre Heros faces under the GUST Font
+ * License — see src/lib/fonts/OFL.txt, LICENSES.md and URW-LICENSE.txt.
  */
 
 /* ------------------------------------------------------------------ */
@@ -91,6 +92,42 @@
 	font-family: 'nimbus';
 	src: url('./fonts/Nimbus-Mono-L-Regular.ttf') format('truetype');
 	font-weight: normal;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* TeX Gyre Heros — Helvetica clone, GUST Font License (see
+   LICENSES.md). Regular + bold only. */
+@font-face {
+	font-family: 'TeX Gyre Heros';
+	src: url('./fonts/texgyreheros-regular.otf') format('opentype');
+	font-weight: normal;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'TeX Gyre Heros';
+	src: url('./fonts/texgyreheros-bold.otf') format('opentype');
+	font-weight: bold;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* TeX Gyre Heros Cn — the condensed cut (internal family name, matching the
+   font files; "TeX Gyre Heros Condensed" in full names). */
+@font-face {
+	font-family: 'TeX Gyre Heros Cn';
+	src: url('./fonts/texgyreheroscn-regular.otf') format('opentype');
+	font-weight: normal;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'TeX Gyre Heros Cn';
+	src: url('./fonts/texgyreheroscn-bold.otf') format('opentype');
+	font-weight: bold;
 	font-style: normal;
 	font-display: swap;
 }

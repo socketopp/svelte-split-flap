@@ -95,18 +95,25 @@ There is **no test framework and no Storybook**. "Testing" means the manual
 - The library has **zero runtime dependencies** (clsx/tailwind-merge were removed
   in 1.1.0; the 2.0 components don't even need the legacy `cn.js` joiner).
 - Fonts are duplicated in both `src/lib/fonts/` and `static/fonts/`. The
-  `@font-face` rules are referenced by the `fontFamily` prop ('dDin' /
-  'dinish' — no import needed): `dDin` → din/D-DIN.otf +
-  din/D-DIN-Bold.otf (CSS family `dDin`), `dinish` → DINish-Regular.ttf +
-  DINish-Bold.ttf (CSS family `DINish`); `euro`/`nimbus` faces ship with the
-  package but have no prop value.
+  `@font-face` rules are referenced by the `fontFamily` prop: `dDin` →
+  din/D-DIN.otf + din/D-DIN-Bold.otf (CSS family `dDin`), `dinish` →
+  DINish-Regular.ttf + DINish-Bold.ttf (CSS family `DINish`), `heros` →
+  texgyreheros-regular.otf + texgyreheros-bold.otf (CSS family `TeX Gyre
+Heros`), `herosCondensed` → texgyreheroscn-regular.otf +
+  texgyreheroscn-bold.otf (CSS family `TeX Gyre Heros Cn`) — no import needed
+  for any of them; `euro`/`nimbus` faces ship
+  with the package but have no prop value. `nimbusSans` is a system-font
+  stack only (URW Nimbus Sans is NOT bundled — upstream is AGPL-3.0).
 - **Font licensing is deliberate — do not re-add commercial faces.** The
   commercial DIN cuts (FF DIN / DIN 1451 Mittelschrift, Paratype DIN 2014,
   Adobe/Heidelberger Engschrift), Frutiger, and B612/B612 Mono were removed
-  for license/fit reasons. The only DIN-style faces shipped are the two
-  OFL-1.1 ones: Datto D-DIN (`dDin`) and DINish (`dinish`) — see
-  `src/lib/fonts/OFL.txt` + `LICENSES.md`. B612 was also dropped because it
-  never looked right on split-flap boards.
+  for license/fit reasons. The DIN-style faces shipped are the two OFL-1.1
+  ones: Datto D-DIN (`dDin`) and DINish (`dinish`). The Helvetica-clone
+  options are TeX Gyre Heros (`heros`, bundled, GUST Font License) and URW
+  Nimbus Sans (`nimbusSans`, system-font stack only — NOT bundled, upstream
+  is AGPL-3.0 with a document-embedding exemption). Per-file license notes
+  live in `src/lib/fonts/LICENSES.md` (+ `OFL.txt`, `URW-LICENSE.txt`).
+  B612 was also dropped because it never looked right on split-flap boards.
 - `.npmrc` sets `engine-strict=true`.
 
 ## Testing the packaged library
